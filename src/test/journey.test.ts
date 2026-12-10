@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DECISIONS, NODE_BY_ID } from "../data";
-import { buildJourney, checksUpToLevel, decisionsToAsk, journeyState, lockedSteps, stageForNode } from "../lib/journey";
+import { buildJourney, checksUpToLevel, decisionsBy, decisionsToAsk, journeyState, lockedSteps, stageForNode } from "../lib/journey";
 import type { Choices } from "../lib/route";
 
 const ALL: Choices[] = [
@@ -85,6 +85,9 @@ describe("journey", () => {
     expect(keys).toEqual(["route", "track"]);
     expect(decisionsToAsk(40, { route: true, track: false }).map((d) => d.key)).toEqual(["track"]);
     expect(decisionsToAsk(60, both)).toEqual([]);
+    // going back still shows every fork on the way, chosen or not
+    expect(decisionsBy(20).length).toBe(2);
+    expect(decisionsBy(16)).toEqual([]);
   });
 
   it("follows the picked road when jumping past a fork", () => {

@@ -6,9 +6,10 @@ import { Legend } from "./components/Controls";
 import { RoadList } from "./components/Pages";
 import { GlyphDefs } from "./components/NodeGlyph";
 import { SiteFooter } from "./components/SiteFooter";
-import { DecisionsModal, type Picks } from "./components/DecisionsModal";
+import { JumpModal, type Picks } from "./components/JumpModal";
+import { Modal } from "./components/Modal";
 import { useProgress } from "./lib/progress";
-import { decisionsToAsk, journeyState, type Stage } from "./lib/journey";
+import { decisionsBy, decisionsToAsk, journeyState, type Stage } from "./lib/journey";
 import type { Choices } from "./lib/route";
 
 const known = (id: string) => !!NODE_BY_ID[id] || !!DECISION_BY_ID[id];
@@ -103,11 +104,13 @@ export default function App() {
     [toggle, select],
   );
 
-  /** Clear everything and go back to the first stop. */
+  /** Clear everything, open the first stop and show the whole map. Asks first. */
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const resetAll = useCallback(() => {
+    setConfirmingReset(false);
     reset();
     select("teld");
-    mapRef.current?.focusNode("teld");
+    mapRef.current?.wholeMap();
   }, [reset, select]);
 
   /** "Start from level N": tick everything up to N, then open the stop you're on and fly the map there. */
@@ -122,16 +125,20 @@ export default function App() {
     },
     [jumpToLevel],
   );
-  /** A jump past a fork you haven't chosen at asks which way you went first. */
-  const [askingAt, setAskingAt] = useState<number | null>(null);
-  const toAsk = askingAt === null ? [] : decisionsToAsk(askingAt, progress.decided);
+  /** Going back, or past a fork you haven't chosen at, opens the jump modal first. */
+  const [jumpTo, setJumpTo] = useState<{ level: number; back: boolean } | null>(null);
   const onJump = useCallback(
     (level: number) => {
-      if (decisionsToAsk(level, progress.decided).length) setAskingAt(level);
+      const back = level < journey.level;
+      if (back || decisionsToAsk(level, progress.decided).length) setJumpTo({ level, back });
       else doJump(level);
     },
-    [doJump, progress.decided],
+    [doJump, journey.level, progress.decided],
   );
+  const madePicks: Picks = {
+    ...(progress.decided.route ? { route: progress.route } : {}),
+    ...(progress.decided.track ? { track: progress.track } : {}),
+  };
   useEffect(() => {
     if (!jumped) return;
     select(currentStopId);
@@ -181,7 +188,7 @@ export default function App() {
             onLeave={onLeave}
             onChoose={onChoose}
             onOpen={open}
-            onReset={resetAll}
+            onReset={() => setConfirmingReset(true)}
             onJump={onJump}
           />
         </aside>
@@ -202,16 +209,24 @@ export default function App() {
 
       <SiteFooter />
 
-      {askingAt !== null && toAsk.length ? (
-        <DecisionsModal
-          level={askingAt}
-          decisions={toAsk}
-          onCancel={() => setAskingAt(null)}
+      {jumpTo ? (
+        <JumpModal
+          level={jumpTo.level}
+          back={jumpTo.back}
+          decisions={decisionsBy(jumpTo.level)}
+          initial={madePicks}
+          onCancel={() => setJumpTo(null)}
           onConfirm={(picks) => {
-            setAskingAt(null);
-            doJump(askingAt, picks);
+            setJumpTo(null);
+            doJump(jumpTo.level, picks);
           }}
         />
+      ) : null}
+
+      {confirmingReset ? (
+        <Modal title="Reset all progress?" submitLabel="Reset" danger onSubmit={resetAll} onCancel={() => setConfirmingReset(false)}>
+          <p className="modal-text">Every ticked step and both choices are cleared, and you start again at level 1.</p>
+        </Modal>
       ) : null}
     </div>
   );

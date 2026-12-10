@@ -395,7 +395,6 @@ function JumpForm({ level, onJump, onReset, onClose }: { level: number; onJump: 
       onSubmit={(e) => {
         e.preventDefault();
         const L = clampLevel(Number(value));
-        if (L < level && !window.confirm(`Go back to level ${L}? Every step after level ${L} is unticked.`)) return;
         onClose();
         if (L !== level) onJump(L);
       }}
@@ -422,10 +421,8 @@ function JumpForm({ level, onJump, onReset, onClose }: { level: number; onJump: 
         aria-label="Reset all progress"
         title="Reset all progress"
         onClick={() => {
-          if (window.confirm("Reset all progress? Every ticked step and both choices are cleared, and you start again at level 1.")) {
-            onClose();
-            onReset();
-          }
+          onClose();
+          onReset();
         }}
       >
         <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />

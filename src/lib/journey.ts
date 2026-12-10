@@ -198,9 +198,14 @@ export function checksUpToLevel(c: Choices, level: number, keep: ReadonlySet<str
   return { checked: Array.from(out), decided };
 }
 
-/** Forks you'd have passed by reaching a level but haven't chosen at yet: asked for before a jump. */
+/** Forks you pass on the way to a level, in the order you reach them. */
+export function decisionsBy(level: number): Decision[] {
+  return DECISIONS.filter((d) => level >= d.level).sort((a, b) => a.level - b.level);
+}
+
+/** Forks you'd pass on the way to a level but haven't chosen at yet. */
 export function decisionsToAsk(level: number, decided: Decided): Decision[] {
-  return DECISIONS.filter((d) => level >= d.level && !decided[d.key]).sort((a, b) => a.level - b.level);
+  return decisionsBy(level).filter((d) => !decided[d.key]);
 }
 
 /** Selection ids are node ids or signpost ids. */
