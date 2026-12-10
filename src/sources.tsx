@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/source-sans-3/wght.css";
 import "./home.css";
 import "./sources.css";
-import { COMBO_SOURCE, COMBOS, DECISIONS, NODES, SOURCES } from "./data";
+import { COMBO_SOURCE, COMBOS, DECISIONS, NODES, ROTATIONS, SOURCES, TRACK_DECISION } from "./data";
 import { SiteFooter } from "./components/SiteFooter";
 import { CONFIDENCE_TEXT, levelText, typeLabel } from "./lib/route";
 
@@ -105,6 +105,39 @@ function SourcesPage() {
               </span>
             </li>
           ))}
+        </ul>
+
+        <h2 className="section-title">Rotation</h2>
+        <div className="prose">
+          <p>
+            The rotation under the map comes from Timesaver's rotation lists, WowHandbook's levelling habits and Warcraft Tavern's build notes.
+            Warcraft Tavern wrote its builds for the beta, which stopped at level 30. Wowhead's Priest pages couldn't be read, and Mobalytics
+            blocks automated reading, so neither is used. The guides agree on the shape: shield, open with a big hit, a DoT, then the wand until
+            Shadowform. Where they differ on detail, such as WowHandbook preferring the wand to Smite early, the step follows the guide named
+            first.
+          </p>
+        </div>
+        <ul className="stop-list">
+          {TRACK_DECISION.options.flatMap((o) =>
+            ROTATIONS[o.value].map((p) => (
+              <li key={`${o.value}:${p.id}`}>
+                <span className="stop-name">{p.title}</span>
+                <span className="stop-meta">
+                  {o.label} · Levels {p.from}–{p.to}
+                </span>
+                <span className="stop-src">
+                  {p.sources.map((id, i) => (
+                    <span key={id}>
+                      {i > 0 ? ", " : ""}
+                      <a href={SOURCES[id].url} target="_blank" rel="noreferrer noopener">
+                        {SOURCES[id].publisher}: {SOURCES[id].title}
+                      </a>
+                    </span>
+                  ))}
+                </span>
+              </li>
+            )),
+          )}
         </ul>
 
         <h2 className="section-title">Race and class pairings</h2>

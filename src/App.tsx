@@ -4,6 +4,7 @@ import { MapView, type MapHandle } from "./components/MapView";
 import { DetailPanel } from "./components/DetailPanel";
 import { Legend } from "./components/Controls";
 import { RoadList } from "./components/Pages";
+import { Rotation } from "./components/Rotation";
 import { GlyphDefs } from "./components/NodeGlyph";
 import { SiteFooter } from "./components/SiteFooter";
 import { JumpModal, type Picks } from "./components/JumpModal";
@@ -204,6 +205,8 @@ export default function App() {
           <GlyphDefs />
         </defs>
       </svg>
+
+      <Rotation track={choices.track} level={journey.level} />
 
       <RoadList choices={choices} decided={progress.decided} journey={journey} selectedId={selectedId} onOpen={openFromList} />
 
