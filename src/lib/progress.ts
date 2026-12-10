@@ -5,7 +5,6 @@ import { checksUpToLevel, type Decided } from "./journey";
 
 export interface Progress {
   version: 2;
-  characterName: string;
   /** Ticked step ids, see journey.ts. */
   checked: string[];
   route: ZoneRoute;
@@ -19,18 +18,14 @@ export const clampLevel = (n: number): number => Math.min(60, Math.max(1, Math.r
 
 const fresh = (): Progress => ({
   version: 2,
-  characterName: "Maximus Heal",
   checked: [],
   route: "east",
   track: "shadow",
   decided: { route: false, track: false },
 });
 
-/** Start at level 12, Teldrassil behind you, as in the prototype. */
-export function defaultProgress(): Progress {
-  const p = fresh();
-  return { ...p, checked: checksUpToLevel(p, 12, new Set()).checked };
-}
+/** A new visitor starts at level 1 in Teldrassil. */
+export const defaultProgress = fresh;
 
 export function loadProgress(): Progress {
   try {
@@ -39,12 +34,10 @@ export function loadProgress(): Progress {
     const p = JSON.parse(raw) as Record<string, unknown>;
     const route: ZoneRoute = p.route === "kal" ? "kal" : "east";
     const track: TalentTrack = p.track === "disc" ? "disc" : "shadow";
-    const characterName = typeof p.characterName === "string" ? p.characterName : "Maximus Heal";
     if (p.version === 2 && Array.isArray(p.checked)) {
       const d = (p.decided ?? {}) as Partial<Decided>;
       return {
         version: 2,
-        characterName,
         checked: p.checked.filter((x): x is string => typeof x === "string"),
         route,
         track,
@@ -54,7 +47,7 @@ export function loadProgress(): Progress {
     // Version 1 kept a level number: rebuild the ticks up to that level.
     const level = clampLevel(Number(p.level ?? 12));
     const { checked, decided } = checksUpToLevel({ route, track }, level, new Set());
-    return { version: 2, characterName, checked, route, track, decided: { route: false, track: false, ...decided } };
+    return { version: 2, checked, route, track, decided: { route: false, track: false, ...decided } };
   } catch {
     return defaultProgress();
   }
@@ -70,8 +63,6 @@ export function useProgress() {
       // storage full or blocked (private mode): progress just won't persist
     }
   }, [progress]);
-
-  const setName = useCallback((characterName: string) => setProgress((p) => ({ ...p, characterName })), []);
 
   const toggle = useCallback(
     (id: string) =>
@@ -90,7 +81,7 @@ export function useProgress() {
     });
   }, []);
 
-  const reset = useCallback(() => setProgress((p) => ({ ...fresh(), characterName: p.characterName })), []);
+  const reset = useCallback(() => setProgress(fresh()), []);
 
-  return { progress, setName, toggle, choose, jumpToLevel, reset };
+  return { progress, toggle, choose, jumpToLevel, reset };
 }

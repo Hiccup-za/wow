@@ -3,7 +3,7 @@ import { DECISION_BY_ID, NODE_BY_ID, type DecisionId, type TalentTrack, type Zon
 import { MapView, type MapHandle } from "./components/MapView";
 import { DetailPanel } from "./components/DetailPanel";
 import { Legend } from "./components/Controls";
-import { CharacterBox, RoadList, SourcesSection } from "./components/Pages";
+import { ProgressBox, RoadList, SourcesSection } from "./components/Pages";
 import { GlyphDefs } from "./components/NodeGlyph";
 import { useProgress } from "./lib/progress";
 import { journeyState, type Stage } from "./lib/journey";
@@ -21,7 +21,7 @@ function readHash(): { node: string | null; section: string | null } {
 }
 
 export default function App() {
-  const { progress, setName, toggle, choose, jumpToLevel, reset } = useProgress();
+  const { progress, toggle, choose, jumpToLevel, reset } = useProgress();
   const choices: Choices = useMemo(() => ({ route: progress.route, track: progress.track }), [progress.route, progress.track]);
   const checked = useMemo(() => new Set(progress.checked), [progress.checked]);
   const journey = useMemo(() => journeyState(choices, checked), [choices, checked]);
@@ -100,13 +100,11 @@ export default function App() {
     [choose],
   );
 
-  const name = progress.characterName.trim();
-
   return (
     <div className="shell">
       <header className="masthead">
         <div className="eyebrow">Night Elf Priest · WoW: Forever</div>
-        <h1>{name ? `${name} · the path to 60` : "The path to 60"}</h1>
+        <h1>Path to 60</h1>
       </header>
 
       <main className="stage" ref={stageRef}>
@@ -149,7 +147,7 @@ export default function App() {
 
       <RoadList choices={choices} decided={progress.decided} journey={journey} selectedId={selectedId} onOpen={openFromList} />
 
-      <CharacterBox name={progress.characterName} level={journey.level} onName={setName} onJump={jumpToLevel} onReset={reset} />
+      <ProgressBox level={journey.level} onJump={jumpToLevel} onReset={reset} />
 
       <SourcesSection onOpen={openFromList} />
 

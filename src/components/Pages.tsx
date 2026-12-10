@@ -75,18 +75,15 @@ export function RoadList(props: { choices: Choices; decided: Decided; journey: J
   );
 }
 
-/** Name, "I'm already level N", and start over. */
-export function CharacterBox(props: { name: string; level: number; onName: (n: string) => void; onJump: (level: number) => void; onReset: () => void }) {
-  const { name, level, onName, onJump, onReset } = props;
+/** "I'm already level N", and start over. */
+export function ProgressBox(props: { level: number; onJump: (level: number) => void; onReset: () => void }) {
+  const { level, onJump, onReset } = props;
   const [jump, setJump] = useState(String(level));
   return (
-    <section className="character" id="character">
-      <h2 className="section-title">Your character</h2>
+    <section className="character" id="progress">
+      <h2 className="section-title">Your progress</h2>
+      <p className="section-lede">Saved in this browser only.</p>
       <div className="char-row">
-        <label className="field">
-          <span>Name</span>
-          <input id="cname" type="text" maxLength={24} value={name} onChange={(e) => onName(e.target.value)} placeholder="Name" />
-        </label>
         <form
           className="field jump"
           onSubmit={(e) => {

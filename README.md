@@ -19,7 +19,7 @@ Everything is drawn in SVG and CSS. No Blizzard art.
   opens the next one and flies the map there. Stops ahead of you are read-only until you reach them.
 - Click any node for its level range, `/way` coordinates you can copy, quest hubs, quests to skip, items, dungeons, notes, and a
   confidence line with linked sources.
-- Progress (ticked steps, choices, character name) is saved in `localStorage`. **Already levelling?** jumps you to any level.
+- Progress (ticked steps and choices) is saved in `localStorage`. **Already levelling?** jumps you to any level.
   No accounts, no analytics.
 - Below the map: **Your road, in order** (a plain list for phones) and **Sources** (every link, and which stops cite it).
 

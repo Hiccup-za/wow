@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
 import { DECISIONS, NODE_BY_ID, NODES, type Branch, type EdgeKind, type RouteNode } from "../data";
-import { DECISION_XY, decisionTether, edgePath, MAP_BOUNDS, NODE_S, NODE_XY, sOfLevel, spiralXY, STARS, SWIRL_CENTRE, TRACK_PATH } from "../lib/layout";
+import { DECISION_XY, decisionTether, edgePath, MAP_BOUNDS, NODE_S, NODE_XY, sOfLevel, spiralXY, STARS, TRACK_PATH } from "../lib/layout";
 import { nameOf, type Decided } from "../lib/journey";
 import { isArea, isChosen, type Choices } from "../lib/route";
 import { C, glyphRadius, NodeGlyph, SignpostGlyph } from "./NodeGlyph";
@@ -76,18 +76,13 @@ const LEVEL_TICKS = [15, 20, 25, 30, 35, 40, 45, 50, 55].map((L) => {
   return { L, x, y };
 });
 
-/** Static background: stars, the centre seal, the stone road. Never re-renders. */
+/** Static background: stars and the stone road. Never re-renders. */
 const Backdrop = memo(function Backdrop() {
   return (
     <g>
       {STARS.map(([x, y, r], i) => (
         <circle key={i} cx={x} cy={y} r={r} fill={C.parch} opacity={0.18} />
       ))}
-      <g transform={`translate(${SWIRL_CENTRE[0].toFixed(1)},${SWIRL_CENTRE[1].toFixed(1)})`}>
-        <circle r={120} fill="none" stroke={C.goldDim} strokeWidth={1} opacity={0.35} />
-        <circle r={96} fill="none" stroke={C.goldDim} strokeWidth={0.6} opacity={0.3} strokeDasharray="2 6" />
-        <path d="M16 -46 A48 48 0 1 0 16 46 A36 36 0 1 1 16 -46 Z" fill={C.gold} opacity={0.22} />
-      </g>
       <path d={TRACK_PATH} fill="none" stroke="#3b3122" strokeWidth={10} strokeLinecap="round" opacity={0.55} />
       {LEVEL_TICKS.map(({ L, x, y }) => (
         <text key={L} x={x} y={y + 3} textAnchor="middle" fontSize={9} fill={C.parchDim} opacity={0.7}>
