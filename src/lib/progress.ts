@@ -1,7 +1,7 @@
 // Progress lives in localStorage only. No accounts, no network.
 import { useCallback, useEffect, useState } from "react";
-import type { DecisionId, TalentTrack, ZoneRoute } from "../data";
-import { checksUpToLevel, type Decided } from "./journey";
+import { DECISIONS, type DecisionId, type TalentTrack, type ZoneRoute } from "../data";
+import { checksUpToLevel, journeyState, type Decided } from "./journey";
 
 export interface Progress {
   version: 2;
@@ -53,6 +53,22 @@ export function loadProgress(): Progress {
   }
 }
 
+export type Picks = Partial<Pick<Progress, "route" | "track">>;
+
+/**
+ * "I'm already level N": tick every step up to N and untick the rest. Ticked dungeons are kept.
+ * `picks` are the choices made on the way, applied first. Going back below a fork clears its choice.
+ */
+export function jumpProgress(p: Progress, level: number, picks: Picks = {}): Progress {
+  const L = clampLevel(level);
+  const back = L < journeyState(p, new Set(p.checked)).level;
+  const next = { ...p, ...picks };
+  const { checked, decided } = checksUpToLevel(next, L, new Set(p.checked));
+  const merged: Decided = { ...p.decided, ...decided };
+  if (back) for (const d of DECISIONS) if (L < d.level) merged[d.key] = false;
+  return { ...next, checked, decided: merged };
+}
+
 export function useProgress() {
   const [progress, setProgress] = useState<Progress>(loadProgress);
 
@@ -74,17 +90,7 @@ export function useProgress() {
     setProgress((p) => ({ ...p, [key]: value, decided: { ...p.decided, [key]: true } }));
   }, []);
 
-  /**
-   * "I'm already level N": tick every step up to N and untick the rest. Ticked dungeons and
-   * earlier choices are kept; `picks` are the choices made on the way, applied first.
-   */
-  const jumpToLevel = useCallback((level: number, picks: Partial<Pick<Progress, "route" | "track">> = {}) => {
-    setProgress((p) => {
-      const next = { ...p, ...picks };
-      const { checked, decided } = checksUpToLevel(next, clampLevel(level), new Set(p.checked));
-      return { ...next, checked, decided: { ...p.decided, ...decided } };
-    });
-  }, []);
+  const jumpToLevel = useCallback((level: number, picks: Picks = {}) => setProgress((p) => jumpProgress(p, level, picks)), []);
 
   const reset = useCallback(() => setProgress(fresh()), []);
 

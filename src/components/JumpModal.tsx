@@ -13,12 +13,14 @@ interface Props {
   decisions: Decision[];
   /** Choices already made, shown selected. */
   initial: Picks;
+  /** Choices going back clears, at forks above `level`. */
+  clears: Decision[];
   onConfirm: (picks: Picks) => void;
   onCancel: () => void;
 }
 
 /** "Start from level N": confirms going back, and asks which way you went at each fork on the way. */
-export function JumpModal({ level, back, decisions, initial, onConfirm, onCancel }: Props) {
+export function JumpModal({ level, back, decisions, initial, clears, onConfirm, onCancel }: Props) {
   const [picks, setPicks] = useState<Picks>(initial);
   const ready = decisions.every((d) => picks[d.key]);
 
@@ -30,7 +32,12 @@ export function JumpModal({ level, back, decisions, initial, onConfirm, onCancel
       onSubmit={() => onConfirm(picks)}
       onCancel={onCancel}
     >
-      {back ? <p className="modal-text">Every step after level {level} is unticked.</p> : null}
+      {back ? (
+        <p className="modal-text">
+          Every step after level {level} is unticked
+          {clears.length ? `, and ${clears.length === 1 ? "your choice" : "both your choices"} at ${clears[0].level} ${clears.length === 1 ? "is" : "are"} cleared` : ""}.
+        </p>
+      ) : null}
 
       {decisions.map((d) => (
         <fieldset key={d.key} className="modal-decision">

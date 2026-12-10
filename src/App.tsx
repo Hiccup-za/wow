@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DECISION_BY_ID, NODE_BY_ID, type DecisionId, type TalentTrack, type ZoneRoute } from "./data";
+import { DECISION_BY_ID, DECISIONS, NODE_BY_ID, type DecisionId, type TalentTrack, type ZoneRoute } from "./data";
 import { MapView, type MapHandle } from "./components/MapView";
 import { DetailPanel } from "./components/DetailPanel";
 import { Legend } from "./components/Controls";
@@ -215,6 +215,7 @@ export default function App() {
           back={jumpTo.back}
           decisions={decisionsBy(jumpTo.level)}
           initial={madePicks}
+          clears={jumpTo.back ? DECISIONS.filter((d) => jumpTo.level < d.level && progress.decided[d.key]) : []}
           onCancel={() => setJumpTo(null)}
           onConfirm={(picks) => {
             setJumpTo(null);
