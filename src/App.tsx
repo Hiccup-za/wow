@@ -3,7 +3,7 @@ import { DECISION_BY_ID, NODE_BY_ID, type DecisionId, type TalentTrack, type Zon
 import { MapView, type MapHandle } from "./components/MapView";
 import { DetailPanel } from "./components/DetailPanel";
 import { Legend } from "./components/Controls";
-import { ProgressBox, RoadList, SourcesSection } from "./components/Pages";
+import { RoadList, SourcesSection } from "./components/Pages";
 import { GlyphDefs } from "./components/NodeGlyph";
 import { useProgress } from "./lib/progress";
 import { journeyState, type Stage } from "./lib/journey";
@@ -21,7 +21,7 @@ function readHash(): { node: string | null; section: string | null } {
 }
 
 export default function App() {
-  const { progress, toggle, choose, jumpToLevel, reset } = useProgress();
+  const { progress, toggle, choose, reset } = useProgress();
   const choices: Choices = useMemo(() => ({ route: progress.route, track: progress.track }), [progress.route, progress.track]);
   const checked = useMemo(() => new Set(progress.checked), [progress.checked]);
   const journey = useMemo(() => journeyState(choices, checked), [choices, checked]);
@@ -137,6 +137,7 @@ export default function App() {
             onLeave={onLeave}
             onChoose={onChoose}
             onOpen={open}
+            onReset={resetAll}
           />
         </aside>
       </main>
@@ -151,8 +152,6 @@ export default function App() {
           <GlyphDefs />
         </defs>
       </svg>
-
-      <ProgressBox level={journey.level} onJump={jumpToLevel} onReset={resetAll} />
 
       <RoadList choices={choices} decided={progress.decided} journey={journey} selectedId={selectedId} onOpen={openFromList} />
 

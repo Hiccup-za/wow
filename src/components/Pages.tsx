@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { DECISIONS, NODES, ROUTE_DECISION, SOURCES, type Decision, type RouteNode } from "../data";
 import type { Decided, JourneyState } from "../lib/journey";
 import { CONFIDENCE_TEXT, isArea, levelShort, roadInOrder, talentAt, type Choices } from "../lib/route";
-import { clampLevel } from "../lib/progress";
 import { GlyphSwatch } from "./Controls";
 import { SignpostGlyph } from "./NodeGlyph";
 
@@ -71,48 +69,6 @@ export function RoadList(props: { choices: Choices; decided: Decided; journey: J
           );
         })}
       </ol>
-    </section>
-  );
-}
-
-/** "I'm already level N", and start over. */
-export function ProgressBox(props: { level: number; onJump: (level: number) => void; onReset: () => void }) {
-  const { level, onJump, onReset } = props;
-  const [jump, setJump] = useState(String(level));
-  return (
-    <section className="character" id="progress">
-      <h2 className="section-title">Your progress</h2>
-      <p className="section-lede">Saved in this browser only.</p>
-      <div className="char-row">
-        <form
-          className="field jump"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const L = clampLevel(Number(jump));
-            if (window.confirm(`Tick every step up to level ${L}? Steps beyond it are unticked.`)) onJump(L);
-          }}
-        >
-          <label htmlFor="jump">Already levelling? Start from level</label>
-          <span className="jump-row">
-            <input id="jump" type="number" inputMode="numeric" min={1} max={60} value={jump} onChange={(e) => setJump(e.target.value)} />
-            <button type="submit" className="stone-btn small">
-              Jump
-            </button>
-          </span>
-        </form>
-        <button
-          type="button"
-          className="stone-btn small danger"
-          onClick={() => {
-            if (window.confirm("Reset all progress? Every ticked step and both choices are cleared, and you start again at level 1.")) {
-              setJump("1");
-              onReset();
-            }
-          }}
-        >
-          Reset all progress
-        </button>
-      </div>
     </section>
   );
 }

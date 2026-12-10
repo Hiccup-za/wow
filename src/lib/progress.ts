@@ -74,14 +74,7 @@ export function useProgress() {
     setProgress((p) => ({ ...p, [key]: value, decided: { ...p.decided, [key]: true } }));
   }, []);
 
-  const jumpToLevel = useCallback((level: number) => {
-    setProgress((p) => {
-      const { checked, decided } = checksUpToLevel(p, clampLevel(level), new Set(p.checked));
-      return { ...p, checked, decided: { route: false, track: false, ...decided } };
-    });
-  }, []);
-
   const reset = useCallback(() => setProgress(fresh()), []);
 
-  return { progress, toggle, choose, jumpToLevel, reset };
+  return { progress, toggle, choose, reset };
 }

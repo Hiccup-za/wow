@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Trash2 } from "lucide-react";
 import { DECISION_BY_ID, NODE_BY_ID, ROUTE_DECISION, SOURCES, TRACK_DECISION, type Decision, type DecisionId, type RouteNode } from "../data";
 import { isStepDone, lockedSteps, stageForNode, type Decided, type JourneyState, type Stage, type Step } from "../lib/journey";
 import { CONFIDENCE_TEXT, isArea, isChosen, levelsOf, levelText, talentAt, trainerAt, typeLabel, type Choices } from "../lib/route";
@@ -15,6 +16,7 @@ interface Props {
   onLeave: (stage: Stage) => void;
   onChoose: ChooseFn;
   onOpen: (id: string) => void;
+  onReset: () => void;
 }
 
 /* ---------- small pieces ---------- */
@@ -405,7 +407,20 @@ export function DetailPanel(props: Props) {
   }, [props.selectedId]);
   return (
     <div className="panel">
-      <JourneyBar journey={props.journey} selectedId={props.selectedId} onOpen={props.onOpen} />
+      <div className="jb-wrap">
+        <JourneyBar journey={props.journey} selectedId={props.selectedId} onOpen={props.onOpen} />
+        <button
+          type="button"
+          className="reset-btn"
+          aria-label="Reset all progress"
+          title="Reset all progress"
+          onClick={() => {
+            if (window.confirm("Reset all progress? Every ticked step and both choices are cleared, and you start again at level 1.")) props.onReset();
+          }}
+        >
+          <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
       <article className="tooltip" aria-live="polite" ref={tipRef}>
         {d ? <DecisionPanel {...props} d={d} /> : n ? <NodePanel {...props} n={n} /> : null}
       </article>
