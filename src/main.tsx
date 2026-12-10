@@ -5,7 +5,7 @@ import "./styles.css";
 import App from "./App";
 import { mountSkyBackground } from "./sky";
 
-mountSkyBackground("nightelf-priest");
+mountSkyBackground();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -1,16 +1,14 @@
-// The skies behind the home page's cards and the guide pages, for the pairings that have one
-// (src/sky/themes.ts): a scene (src/sky/scenes.ts) and its colours. A pairing's card and its guide
+// The sky behind every page of the site (src/sky/themes.ts): a scene (src/sky/scenes.ts) and its
+// colours, drawn by WebGL in a fixed canvas. Text on it goes on frosted panels (src/sky/sky.css). A pairing's card and its guide
 // must always look like the same sky: change a scene or a theme there, never in one place only, and
 // check both after.
 import { MAIN, PRELUDE, VERT } from "./glsl";
 import { SCENES, type SkyScene } from "./scenes";
-import { THEMES, type SkyTheme } from "./themes";
+import "./sky.css";
+import { SITE_SKY, type SkyTheme } from "./themes";
 
-export { THEMES, SCENES };
+export { SITE_SKY, SCENES };
 export type { SkyScene, SkyTheme };
-
-/** A pairing's sky, or undefined if it has none. */
-export const skyFor = (key: string): SkyTheme | undefined => THEMES[key];
 
 export interface SkyFrame {
   width: number;
@@ -108,10 +106,8 @@ export function createSky(gl: WebGLRenderingContext): ((f: SkyFrame) => void) | 
   };
 }
 
-/** Full-screen sky behind a page, in a fixed canvas. Calm: it redraws at most 30 times a second. */
-export function mountSkyBackground(themeKey: string) {
-  const theme = skyFor(themeKey);
-  if (!theme) return;
+/** The site sky behind a page, in a fixed canvas. Calm: it redraws at most 30 times a second. */
+export function mountSkyBackground(theme: SkyTheme = SITE_SKY) {
   const canvas = document.createElement("canvas");
   canvas.className = "sky-bg";
   canvas.setAttribute("aria-hidden", "true");

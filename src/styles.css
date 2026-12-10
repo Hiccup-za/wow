@@ -1190,39 +1190,28 @@ a {
   }
 }
 
-/* ---------- night sky background ---------- */
+/* ---------- the sky behind the page ---------- */
 
-/* The guide's sky (src/sky) sits fixed behind the page. Text that would sit straight on it
-   goes on dark frosted panels so it stays readable, tinted by the sky's --sky-deep and --sky-light.
-   Without WebGL there is no sky and no panels. */
-.sky-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-}
-
+/* The site sky (src/sky) sits behind the page; src/sky/sky.css holds the canvas and the frost. Text that
+   would sit straight on it goes on frosted panels. Without WebGL there is no sky and no panels. */
 .has-sky .masthead,
 .has-sky .legend-wrap,
 .has-sky .rotation,
 .has-sky .road,
 .has-sky .site-foot {
-  background: color-mix(in srgb, var(--sky-deep, #070816) 56%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(1.15);
-  backdrop-filter: blur(12px) saturate(1.15);
-  border: 1px solid color-mix(in srgb, var(--sky-light, #dfe6ff) 9%, transparent);
+  background: var(--frost);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+  border: 1px solid var(--frost-edge);
   border-radius: 10px;
 }
 
 /* The stop panel beside the map keeps its own borders and only takes the frosted fill. */
 .has-sky .journey-bar,
 .has-sky .tooltip {
-  background: color-mix(in srgb, var(--sky-deep, #070816) 56%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(1.15);
-  backdrop-filter: blur(12px) saturate(1.15);
+  background: var(--frost);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
 }
 
 .has-sky .tooltip {

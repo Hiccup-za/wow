@@ -3,7 +3,6 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { CLASSES, COMBOS, FACTIONS, raceLabel } from "../src/data/combos.ts";
 import { guidePageHtml, guidePagePath } from "../src/lib/guidePage.ts";
-import { THEMES } from "../src/sky/themes.ts";
 
 const skeletons = COMBOS.filter((c) => c.guide.skeleton);
 const keep = new Set(skeletons.map((c) => c.key));
@@ -19,7 +18,6 @@ for (const c of skeletons) {
       race: raceLabel(c.race),
       className: CLASSES[c.classId].name,
       title: c.guide.title,
-      themeColor: THEMES[c.key]?.deep ?? "#110e0a",
     }),
   );
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CLASSES, COMBOS, FACTIONS, GUIDES, raceLabel } from "../data";
+import { CLASSES, COMBOS, FACTIONS, raceLabel } from "../data";
 import { guidePageHtml, guidePagePath } from "../lib/guidePage";
-import { SCENES, THEMES } from "../sky";
+import { SCENES, SITE_SKY } from "../sky";
 
 // Every skeleton guide page's HTML, keyed by its path: "guides/troll-hunter/index.html".
 const PAGES = Object.fromEntries(
@@ -11,14 +11,9 @@ const PAGES = Object.fromEntries(
   ]),
 );
 
-describe("guide skies", () => {
-  it("keeps the Night Elf Priest's sky, and only gives skies to pairings with a guide", () => {
-    expect(THEMES).toHaveProperty("nightelf-priest");
-    for (const key of Object.keys(THEMES)) expect(GUIDES, key).toHaveProperty(key);
-  });
-
-  it("only uses scenes that exist", () => {
-    for (const [key, th] of Object.entries(THEMES)) expect(SCENES, key).toHaveProperty(th.scene);
+describe("site sky", () => {
+  it("uses a scene that exists", () => {
+    expect(SCENES).toHaveProperty(SITE_SKY.scene);
   });
 });
 
@@ -33,7 +28,6 @@ describe("skeleton guide pages", () => {
         race: raceLabel(c.race),
         className: CLASSES[c.classId].name,
         title: c.guide.title,
-        themeColor: THEMES[c.key]?.deep ?? "#110e0a",
       });
       expect(PAGES[guidePagePath(c.key)], c.key).toBe(html);
       expect(c.guide.href, c.key).toBe(`/${guidePagePath(c.key).replace("index.html", "")}`);

@@ -36,9 +36,9 @@ Everything is drawn in SVG and CSS. No Blizzard art.
   if they're out of date.
 - The level bar (`src/components/LevelBar.tsx`) is the one level component every guide uses: the level, "Start from
   level" and reset. Pass what goes beside the level as children. Don't build another.
-- The Night Elf Priest has a sky, drawn by a WebGL shader behind its card on the home page and behind its guide.
-  `src/sky/themes.ts` lists the pairings with a sky and their colours; `src/sky/scenes.ts` holds the scene. A card
-  and its guide always draw the same theme. Pairings without one get a plain card and a plain page.
+- Every page has the same sky behind it: the Night Elf Priest's aurora, drawn by a WebGL shader in a fixed canvas
+  (`src/sky`, mounted with `mountSkyBackground()`). Text sits on frosted panels over it (`src/sky/sky.css`). The home
+  page lists built guides under **Active guides** and every pairing still being built in the race and class grid.
 
 ## Data
 

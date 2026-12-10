@@ -6,6 +6,7 @@ import "./home.css";
 import "./sources.css";
 import { COMBO_SOURCE, COMBOS, DECISIONS, NODES, ROTATIONS, SOURCES, TRACK_DECISION } from "./data";
 import { SiteFooter } from "./components/SiteFooter";
+import { mountSkyBackground } from "./sky";
 import { CONFIDENCE_TEXT, levelText, typeLabel } from "./lib/route";
 
 const stopHref = (id: string) => `/path-to-60/#/node/${encodeURIComponent(id)}/focus`;
@@ -185,6 +186,8 @@ function SourcesPage() {
     </div>
   );
 }
+
+mountSkyBackground();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

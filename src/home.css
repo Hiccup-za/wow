@@ -175,120 +175,134 @@ body {
   margin-bottom: 4px;
 }
 
-/* A pairing whose guide has no sky: a plain tile that lights its class colour on hover. */
-.combo.plain {
+/* Every card in the grid is a link to its guide. Hover lights its class colour. */
+.combo {
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
 }
 
-.combo.plain:hover,
-.combo.plain:focus-visible {
+.combo:hover,
+.combo:focus-visible {
   border-color: color-mix(in srgb, var(--cls) 45%, var(--rule));
   background: var(--stone-2);
   outline: none;
 }
 
-.combo.plain:hover .combo-class,
-.combo.plain:focus-visible .combo-class {
+.combo:hover .combo-class,
+.combo:focus-visible .combo-class {
   color: var(--text);
 }
 
-.combo.plain:focus-visible {
+.combo:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--cls) 70%, transparent);
   outline-offset: 2px;
 }
 
-/* A pairing with a guide: a slow night sky in its theme's colours behind it, a moonlit rim, and a link.
-   The --fx-* colours come from the card's theme in src/cardShader.ts. */
-@property --spin {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
+/* ---------- active guides ---------- */
+
+.guide-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
 }
 
-.combo.live {
-  isolation: isolate;
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--fx-deep), var(--fx-deep)) padding-box,
-    conic-gradient(
-        from var(--spin),
-        var(--fx-light),
-        var(--fx-b),
-        var(--fx-a),
-        var(--fx-mote),
-        var(--fx-light)
-      )
-      border-box;
-  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--fx-b) 70%, transparent);
-  animation: combo-spin 16s linear infinite;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-/* Without WebGL, the inside is a still version of the night sky. */
-.combo.live:not(.has-fx)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background:
-    radial-gradient(70% 80% at 85% 0%, color-mix(in srgb, var(--fx-light) 30%, transparent), transparent 70%),
-    radial-gradient(90% 50% at 30% 45%, color-mix(in srgb, var(--fx-a) 35%, transparent), transparent 70%),
-    radial-gradient(90% 50% at 60% 85%, color-mix(in srgb, var(--fx-b) 35%, transparent), transparent 70%),
-    linear-gradient(to top, var(--fx-deep), var(--fx-sky));
-}
-
-.combo-fx {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
+/* An active guide, in the same gold frame as the map. */
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   height: 100%;
-  display: block;
+  padding: 14px 16px 16px;
+  border: 2px solid var(--gold-dim);
+  border-left: 4px solid color-mix(in srgb, var(--cls) 80%, var(--gold-dim));
+  border-radius: 10px;
+  background: var(--stone);
+  box-shadow: inset 0 0 0 1px #000;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
 }
 
-/* Shade under the text so it reads on any part of the sky. */
-.combo.live::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to top, rgb(3 4 16 / 0.6), transparent 70%);
-  pointer-events: none;
+.guide-card-who {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
 }
 
-.combo.live .combo-class {
-  color: #fff;
-  text-shadow:
-    0 1px 2px rgb(0 0 0 / 0.7),
-    0 0 12px rgb(0 0 0 / 0.5);
+.guide-card-title {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--gold);
 }
 
-.combo.live .combo-new {
-  border-color: rgb(255 255 255 / 0.45);
-  background: rgb(0 0 0 / 0.4);
-  color: #fff;
-}
-
-.combo.live:hover,
-.combo.live:focus-visible {
+.guide-card:hover,
+.guide-card:focus-visible {
+  border-color: var(--gold);
+  border-left-color: var(--cls);
   transform: translateY(-2px);
-  box-shadow: 0 6px 28px -8px color-mix(in srgb, var(--fx-b) 85%, transparent);
   outline: none;
 }
 
-.combo.live:focus-visible {
-  outline: 2px solid var(--fx-light);
+.guide-card:hover .guide-card-title,
+.guide-card:focus-visible .guide-card-title {
+  color: var(--gold-bright);
+}
+
+.guide-card:focus-visible {
+  outline: 2px solid var(--gold-bright);
   outline-offset: 3px;
 }
 
-@keyframes combo-spin {
-  to {
-    --spin: 360deg;
-  }
+/* ---------- over the sky ---------- */
+
+/* With the site sky behind the page, the header, each section and the footer sit on frosted panels
+   so text stays readable. Cards inside them keep their own fill. */
+.has-sky .home-head,
+.has-sky .home main > section,
+.has-sky .sources-page main,
+.has-sky .home .site-foot {
+  background: var(--frost);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+  border: 1px solid var(--frost-edge);
+  border-radius: 10px;
+}
+
+.has-sky .home-head {
+  padding: 18px 22px 20px;
+}
+
+.has-sky .home main > section,
+.has-sky .sources-page main {
+  margin-top: 20px;
+  padding: 4px 22px 18px;
+}
+
+.has-sky .home main > section > .section-title:first-child,
+.has-sky .sources-page main > .section-title:first-child {
+  margin-top: 16px;
+}
+
+.has-sky .home .site-foot {
+  margin-top: 20px;
+  padding: 12px 18px;
+}
+
+.has-sky .combo {
+  background: color-mix(in srgb, var(--stone) 82%, transparent);
+}
+
+.has-sky .combo:hover,
+.has-sky .combo:focus-visible {
+  background: color-mix(in srgb, var(--stone-2) 90%, transparent);
 }
 
 .sr-only {
@@ -322,17 +336,21 @@ body {
     font-size: 15px;
     line-height: 19px;
   }
+  .has-sky .home-head,
+  .has-sky .home main > section,
+  .has-sky .sources-page main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .combo.live,
-  .combo.live::before,
-  .combo.live::after {
-    animation: none;
+  .combo,
+  .guide-card {
     transition: none;
   }
-  .combo.live:hover,
-  .combo.live:focus-visible {
+  .guide-card:hover,
+  .guide-card:focus-visible {
     transform: none;
   }
 }

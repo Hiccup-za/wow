@@ -10,8 +10,6 @@ export interface GuidePageInfo {
   /** "Hunter". */
   className: string;
   title: string;
-  /** The sky's deep colour, for the browser's theme colour. */
-  themeColor: string;
 }
 
 export const guidePagePath = (key: string) => `guides/${key}/index.html`;
@@ -22,7 +20,7 @@ export const guidePageHtml = (g: GuidePageInfo) => `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="${g.themeColor}" />
+    <meta name="theme-color" content="#110e0a" />
     <meta name="description" content="An interactive levelling map for a WoW: Forever ${g.faction} ${g.race} ${g.className}." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>${g.title} · ${g.race} ${g.className}</title>
