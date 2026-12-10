@@ -1,0 +1,43 @@
+// Every link the app cites. Node entries refer to these by id.
+import type { Source } from "./types";
+
+export const SOURCES = {
+  wh: { publisher: "Wowhead", title: "Priest levelling guide (Forever)", url: "https://www.wowhead.com/forever/guide/classes/priest/leveling-guide" },
+  whs: { publisher: "Wowhead", title: "Shadow Priest levelling tips (Forever)", url: "https://www.wowhead.com/forever/guide/classes/priest/shadow/dps-leveling-tips" },
+  whhot: { publisher: "Wowhead", title: "Hall of Thanes overview", url: "https://www.wowhead.com/forever/guide/hall-of-thanes-dungeon-overview-location-rewards" },
+  whrg: { publisher: "Wowhead", title: "Riverglades zone overview", url: "https://www.wowhead.com/forever/guide/riverglades-zone-overview" },
+  ts: { publisher: "Timesaver", title: "Priest levelling 1–60 (patch 1.60.1, 8 Dec)", url: "https://timesaver.gg/guides/wow-forever/priest/leveling" },
+  mob: { publisher: "Mobalytics", title: "Priest levelling guide 1–60 (4 Dec)", url: "https://mobalytics.gg/wow-forever/classes/priest-leveling-guide-1-60" },
+  mobmap: { publisher: "Mobalytics", title: "Zone map and level ranges", url: "https://mobalytics.gg/wow-forever/guides/zone-map-level-ranges" },
+  hb: { publisher: "WowHandbook", title: "Priest levelling guide 1–60", url: "https://wowhandbook.com/classes/priest/leveling/" },
+  hbt: { publisher: "WowHandbook", title: "Priest talents and builds", url: "https://wowhandbook.com/classes/priest/talents/" },
+  hbr: { publisher: "WowHandbook", title: "Alliance levelling route 1–60", url: "https://wowhandbook.com/leveling/alliance/" },
+  bof: { publisher: "Bind on Forever", title: "Alliance levelling guide", url: "https://bindonforever.com/leveling/alliance" },
+  tfg: { publisher: "The Forever Guides", title: "Alliance route 1–60", url: "https://theforeverguides.com/leveling/alliance/" },
+  wfg: { publisher: "wow-forever.gg", title: "Night Elf levelling 1–60", url: "http://wow-forever.gg/guides/leveling/night-elf/" },
+  bliz: { publisher: "Blizzard", title: "Explore the new dungeons of WoW: Forever", url: "https://worldofwarcraft.blizzard.com/en-us/news/24301455" },
+  blizleg: { publisher: "Blizzard", title: "Get to know the Forever Legacy System", url: "https://worldofwarcraft.blizzard.com/en-us/news/24307383/get-to-know-the-world-of-warcraft-forever-legacy-system" },
+  ggds: { publisher: "games.gg", title: "Darkshore levelling guide (Forever)", url: "https://games.gg/world-of-warcraft/guides/wow-forever-darkshore-leveling-guide/" },
+  drds: { publisher: "Daily Respawn", title: "Darkshore quest order (checked 12 Nov)", url: "https://dailyrespawn.com/article/darkshore-leveling-guide-wow-forever-auberdine-quest-order-levels-10-20" },
+  ggash: { publisher: "games.gg", title: "Ashenvale levelling guide (Forever)", url: "https://games.gg/world-of-warcraft/guides/wow-forever-ashenvale-leveling-guide/" },
+  drash: { publisher: "Daily Respawn", title: "Ashenvale quest order (Alliance)", url: "https://dailyrespawn.com/article/ashenvale-leveling-guide-for-alliance-wow-forever-astranaar-quest-order-levels-2" },
+  drlm: { publisher: "Daily Respawn", title: "Loch Modan quest order", url: "https://dailyrespawn.com/article/loch-modan-leveling-guide-wow-forever-thelsamar-quest-order-levels-10-20" },
+  fmwet: { publisher: "Forever Mastery", title: "Wetlands levelling guide (Classic-based, build 1.60.1.70790)", url: "https://forevermastery.com/en/guides/leveling/wetlands" },
+  ggrr: { publisher: "games.gg", title: "Redridge Mountains guide (Forever)", url: "https://games.gg/world-of-warcraft/guides/wow-forever-redridge-mountains/" },
+  bt: { publisher: "ByteTavern", title: "Shen'dralas level range and quests", url: "https://bytetavern.com/wow-forever-shendralas/" },
+  meta: { publisher: "METAMMO", title: "Shen'dralas zone guide", url: "https://metammo.com/guides/wow-forever-shendralas-zone-guide" },
+  fmz: { publisher: "Forever Mastery", title: "New zones by level", url: "https://forevermastery.com/en/guides/wow-forever-zones" },
+  tools: { publisher: "60.tools", title: "Riverglades", url: "https://www.60.tools/riverglades" },
+  az: { publisher: "azeroth.wiki", title: "Returning Home (Night Elf Priest)", url: "https://azeroth.wiki/forever/quests/returning-home-5629" },
+  wt: { publisher: "Warcraft Tavern", title: "Priest levelling (Forever)", url: "https://www.warcrafttavern.com/forever/guides/priest-leveling/" },
+  hbzdw: { publisher: "WowHandbook", title: "Duskwood zone guide", url: "https://wowhandbook.com/zones/eastern-kingdoms/duskwood/" },
+  hbzstv: { publisher: "WowHandbook", title: "Stranglethorn Vale zone guide", url: "https://wowhandbook.com/zones/eastern-kingdoms/stranglethorn-vale/" },
+  hbzdes: { publisher: "WowHandbook", title: "Desolace zone guide", url: "https://wowhandbook.com/zones/kalimdor/desolace/" },
+  hbzbad: { publisher: "WowHandbook", title: "Badlands zone guide", url: "https://wowhandbook.com/zones/eastern-kingdoms/badlands/" },
+  hbzdm: { publisher: "WowHandbook", title: "Dustwallow Marsh zone guide", url: "https://wowhandbook.com/zones/kalimdor/dustwallow-marsh/" },
+  hbztan: { publisher: "WowHandbook", title: "Tanaris zone guide", url: "https://wowhandbook.com/zones/kalimdor/tanaris/" },
+  hbzsg: { publisher: "WowHandbook", title: "Searing Gorge zone guide", url: "https://wowhandbook.com/zones/eastern-kingdoms/searing-gorge/" },
+  hbzsil: { publisher: "WowHandbook", title: "Silithus zone guide", url: "https://wowhandbook.com/zones/kalimdor/silithus/" },
+} satisfies Record<string, Source>;
+
+export type SourceId = keyof typeof SOURCES;
