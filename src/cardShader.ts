@@ -252,17 +252,20 @@ export function mountCardShaders(elements: Iterable<HTMLElement>) {
   let frame = 0;
   let lost = false;
   const start = performance.now();
+  let last = start;
 
   const tick = (now: number) => {
     frame = 0;
     if (lost) return;
     const still = reduceMotion.matches;
     const time = still ? 6 : (now - start) / 1000;
+    const dt = Math.min(now - last, 100);
+    last = now;
     let easing = false;
     for (const c of cards) {
       if (!c.visible) continue;
-      // Ease the hover in over about half a second, so the light swells rather than switches.
-      c.hover = still ? c.hoverTarget : c.hover + (c.hoverTarget - c.hover) * 0.06;
+      // Ease the hover over about 150ms, in step with the card's CSS transition.
+      c.hover = still ? c.hoverTarget : c.hover + (c.hoverTarget - c.hover) * (1 - Math.exp(-dt / 40));
       if (Math.abs(c.hoverTarget - c.hover) < 0.002) c.hover = c.hoverTarget;
       else easing = true;
       size(c);

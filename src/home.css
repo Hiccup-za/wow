@@ -200,8 +200,8 @@ body {
   box-shadow: 0 0 22px -8px color-mix(in srgb, var(--fx-b) 70%, transparent);
   animation: combo-spin 16s linear infinite;
   transition:
-    transform 0.6s ease,
-    box-shadow 0.6s ease;
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 /* Without WebGL, the inside is a still version of the night sky. */
@@ -264,8 +264,8 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
   transition:
-    transform 0.6s ease,
-    background 0.6s ease;
+    transform 0.15s ease,
+    background 0.15s ease;
 }
 
 .combo.live:hover,
