@@ -30,6 +30,7 @@ export const dungeonsNodes: RouteNode[] = [
     type: "dungeon",
     name: "The Deadmines",
     label: "Deadmines",
+    branch: "east",
     levels: [16, 26],
     position: { lane: 150, atLevel: 19.8 },
     edges: [{ to: "track", kind: "spur" }],
