@@ -4,12 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#110e0a" />
-    <meta name="description" content="An interactive levelling map for a WoW: Forever Alliance Night Elf Priest, from Teldrassil to level 60." />
+    <meta name="description" content="Unofficial WoW: Forever guides. Start with Path to 60, an interactive levelling map for a Night Elf Priest." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Path to 60</title>
+    <title>WoW: Forever guides</title>
+    <script type="module" src="/src/home.ts"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="home">
+      <header class="home-head">
+        <div class="eyebrow">Unofficial fan guides</div>
+        <h1>WoW: Forever guides</h1>
+        <p class="lede">Interactive guides for levelling in WoW: Forever. Pick one to open it.</p>
+      </header>
+
+      <main>
+        <h2 class="section-title">Guides</h2>
+        <ul class="guides">
+          <li>
+            <a class="guide" href="/path-to-60/">
+              <svg class="guide-art" viewBox="-60 -60 120 120" aria-hidden="true">
+                <path
+                  class="guide-road"
+                  d="M0 0 C6 -2 10 4 8 10 C5 19 -8 21 -15 13 C-24 3 -19 -14 -5 -20 C12 -27 29 -14 30 4 C31 25 11 40 -9 38 C-32 35 -45 14 -40 -9 C-35 -32 -10 -46 15 -43"
+                />
+                <circle class="guide-node" cx="0" cy="0" r="4" />
+                <circle class="guide-node" cx="-15" cy="13" r="3.5" />
+                <circle class="guide-node" cx="-5" cy="-20" r="3.5" />
+                <circle class="guide-node" cx="30" cy="4" r="3.5" />
+                <circle class="guide-node" cx="-9" cy="38" r="3.5" />
+                <circle class="guide-node" cx="-40" cy="-9" r="3.5" />
+                <circle class="guide-cap" cx="15" cy="-43" r="6" />
+              </svg>
+              <div class="guide-body">
+                <div class="guide-meta">Night Elf Priest · Alliance</div>
+                <h3>Path to 60</h3>
+                <p>
+                  A spiral levelling map from Teldrassil to level 60. Choose your road and your talents, tick off each
+                  stop as you go, and copy <code>/way</code> coordinates for every zone.
+                </p>
+                <span class="guide-cta">Open the map <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </main>
+
+      <footer class="home-foot">
+        World of Warcraft is a trademark of Blizzard Entertainment. This is an unofficial fan site.
+      </footer>
+    </div>
   </body>
 </html>

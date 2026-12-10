@@ -59,4 +59,13 @@ npm run build    # type-check and build to dist/
 
 Vite + React + TypeScript, static output, no backend.
 
+The site has two pages, both built by `vite.config.ts`:
+
+| Page | URL | Source |
+| --- | --- | --- |
+| Home: a list of guides | `/` | `index.html`, `src/home.ts`, `src/home.css` (no React) |
+| Path to 60: the levelling map | `/path-to-60/` | `path-to-60/index.html`, `src/main.tsx` |
+
+To add a guide, add a card to the list in `index.html`.
+
 World of Warcraft is a trademark of Blizzard Entertainment. This is an unofficial fan guide.

@@ -1,0 +1,210 @@
+/* Home page. Same palette and type as the map page (src/styles.css). */
+
+:root {
+  --page: #0f0e0c;
+  --text: #ece8e1;
+  --text-2: #a39d92;
+  --text-3: #77726a;
+  --rule: #2a2722;
+  --stone: #110e0a;
+  --stone-2: #1e1811;
+  --gold: #e7bd5c;
+  --gold-bright: #ffd877;
+  --gold-dim: #8a6a33;
+  --tip-border: #9a8552;
+  --font: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.home {
+  max-width: 880px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 48px 20px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.home main {
+  flex: 1;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.home-head h1 {
+  margin: 4px 0 8px;
+  font-size: 36px;
+  line-height: 42px;
+  font-weight: 700;
+}
+
+.lede {
+  margin: 0;
+  max-width: 620px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-2);
+}
+
+.section-title {
+  margin: 40px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.guides {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.guide {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 20px 22px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  background: linear-gradient(160deg, var(--stone-2), var(--stone) 70%);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.guide:hover,
+.guide:focus-visible {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 28px rgb(231 189 92 / 0.14);
+  outline: none;
+}
+
+.guide-art {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1a150e 0%, var(--stone) 72%);
+  border: 1px solid var(--rule);
+}
+
+.guide-road {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgb(231 189 92 / 0.55));
+}
+
+.guide-node {
+  fill: var(--stone-2);
+  stroke: var(--gold);
+  stroke-width: 1.6;
+}
+
+.guide-cap {
+  fill: var(--gold);
+  stroke: var(--gold-bright);
+  stroke-width: 1.5;
+}
+
+.guide-meta {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.guide h3 {
+  margin: 2px 0 6px;
+  font-size: 24px;
+  line-height: 30px;
+  color: var(--gold);
+}
+
+.guide p {
+  margin: 0 0 12px;
+  color: var(--text-2);
+  line-height: 22px;
+}
+
+.guide code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  color: var(--text);
+}
+
+.guide-cta {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.guide:hover .guide-cta,
+.guide:focus-visible .guide-cta {
+  color: var(--gold-bright);
+}
+
+.home-foot {
+  margin-top: 48px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+@media (max-width: 560px) {
+  .home {
+    padding-top: 32px;
+  }
+  .home-head h1 {
+    font-size: 28px;
+    line-height: 34px;
+  }
+  .guide {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+  .guide-art {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide {
+    transition: none;
+  }
+}

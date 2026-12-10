@@ -135,7 +135,11 @@ export default function App() {
   return (
     <div className="shell">
       <header className="masthead">
-        <div className="eyebrow">Night Elf Priest · WoW: Forever</div>
+        <div className="eyebrow">
+          <a className="home-link" href="/">All guides</a>
+          <span aria-hidden="true"> / </span>
+          Night Elf Priest · WoW: Forever
+        </div>
         <h1>Path to 60</h1>
       </header>
 

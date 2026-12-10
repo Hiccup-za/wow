@@ -86,6 +86,17 @@ a {
   color: var(--text-2);
 }
 
+.home-link {
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.home-link:hover,
+.home-link:focus-visible {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
 .masthead h1 {
   margin: 4px 0;
   font-size: 30px;
