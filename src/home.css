@@ -175,25 +175,146 @@ body {
   margin-bottom: 4px;
 }
 
-/* A pairing with a guide: lit, and a link. */
+/* A pairing with a guide: a living shader behind it, a spinning rainbow rim, and a link. */
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --hue {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .combo.live {
-  border-color: var(--gold-dim);
-  border-top-color: var(--cls);
-  background: linear-gradient(160deg, var(--stone-2), var(--stone) 70%);
+  --rainbow: #ff3d7f, #ffb13d, #f6ff5c, #3dffa8, #3dc8ff, #8b5cff, #ff3dd4, #ff3d7f;
+  isolation: isolate;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(160deg, rgb(20 8 40 / 0.9), rgb(8 30 48 / 0.9)) padding-box,
+    conic-gradient(from var(--spin), var(--rainbow)) border-box;
+  box-shadow:
+    0 0 18px -4px rgb(255 61 212 / 0.45),
+    0 0 28px -8px rgb(61 200 255 / 0.5);
+  animation: combo-spin 4s linear infinite;
   transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    box-shadow 0.25s ease;
+}
+
+/* Without WebGL, the inside is an animated gradient instead of the shader. */
+.combo.live:not(.has-fx)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgb(255 61 212 / 0.55), transparent 60%),
+    radial-gradient(120% 90% at 100% 100%, rgb(61 200 255 / 0.55), transparent 60%),
+    linear-gradient(135deg, #2a0f5c, #0b3a52);
+  filter: hue-rotate(var(--hue));
+  animation: combo-hue 8s linear infinite;
+}
+
+.combo-fx {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Shade under the text so it reads on any colour, and a glint that sweeps across. */
+.combo.live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 48%, transparent 60%) no-repeat,
+    linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 75%);
+  background-size: 250% 100%, 100% 100%;
+  background-position: 200% 0, 0 0;
+  animation: combo-glint 3.6s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .combo.live .combo-class {
-  color: var(--gold);
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.7),
+    0 0 12px rgb(0 0 0 / 0.5);
+}
+
+.combo.live .combo-new {
+  border-color: rgb(255 255 255 / 0.55);
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+}
+
+.combo-go {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.4);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    background 0.25s ease;
 }
 
 .combo.live:hover,
 .combo.live:focus-visible {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 1px var(--gold), 0 0 24px rgb(231 189 92 / 0.16);
+  transform: translateY(-3px) scale(1.04);
+  box-shadow:
+    0 10px 30px -6px rgb(255 61 212 / 0.6),
+    0 0 40px -6px rgb(61 200 255 / 0.65),
+    0 0 0 1px rgb(255 255 255 / 0.25);
+  animation-duration: 1.4s;
   outline: none;
+}
+
+.combo.live:hover .combo-go,
+.combo.live:focus-visible .combo-go {
+  transform: translate(2px, -2px) scale(1.12);
+  background: rgb(0 0 0 / 0.6);
+}
+
+.combo.live:active {
+  transform: translateY(-1px) scale(1.01);
+}
+
+@keyframes combo-spin {
+  to {
+    --spin: 360deg;
+  }
+}
+
+@keyframes combo-hue {
+  to {
+    --hue: 360deg;
+  }
+}
+
+@keyframes combo-glint {
+  0%,
+  55% {
+    background-position: 200% 0, 0 0;
+  }
+  100% {
+    background-position: -100% 0, 0 0;
+  }
 }
 
 .sr-only {
@@ -230,7 +351,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .combo.live {
+  .combo.live,
+  .combo.live::before,
+  .combo.live::after,
+  .combo-go {
+    animation: none;
     transition: none;
+  }
+  .combo.live:hover,
+  .combo.live:focus-visible,
+  .combo.live:active {
+    transform: none;
   }
 }
