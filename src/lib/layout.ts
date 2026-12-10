@@ -129,6 +129,14 @@ export const TRACK_PATH: string = (() => {
   return d;
 })();
 
+/** Visual centre of the swirl: the middle of the main road's bounding box. The moon emblem sits here. */
+export const SWIRL_CENTRE: [number, number] = (() => {
+  const pts = MAIN_ROAD.map((n) => NODE_XY[n.id]);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+})();
+
 /** Fixed scatter of background stars (seeded, so it never jumps). */
 export const STARS: [number, number, number][] = (() => {
   const out: [number, number, number][] = [];

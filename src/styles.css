@@ -30,7 +30,7 @@
   --font: "Source Sans 3 Variable", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --map-h: clamp(540px, calc(100svh - 170px), 860px);
+  --map-h: clamp(540px, calc(100svh - 120px), 880px);
 
   color-scheme: dark;
 }
@@ -111,8 +111,15 @@ a {
   align-items: start;
 }
 
-.stage-panel {
+/* On wide screens the panel is as tall as the map: the journey bar stays put and the tooltip scrolls
+   inside its own border, so the border is never cut off. */
+.panel {
+  display: flex;
+  flex-direction: column;
   max-height: var(--map-h);
+}
+.panel .tooltip {
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -996,8 +1003,10 @@ a {
   .stage {
     grid-template-columns: minmax(0, 1fr);
   }
-  .stage-panel {
+  .panel {
     max-height: none;
+  }
+  .panel .tooltip {
     overflow: visible;
   }
 }
@@ -1010,8 +1019,10 @@ a {
   .stage {
     grid-template-columns: minmax(0, 1fr);
   }
-  .stage-panel {
+  .panel {
     max-height: none;
+  }
+  .panel .tooltip {
     overflow: visible;
   }
   .tip-body {

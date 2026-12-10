@@ -101,18 +101,12 @@ export default function App() {
   );
 
   const name = progress.characterName.trim();
-  const stop = journey.finished ? null : journey.stages[journey.current].node;
 
   return (
     <div className="shell">
       <header className="masthead">
         <div className="eyebrow">Night Elf Priest · WoW: Forever</div>
         <h1>{name ? `${name} · the path to 60` : "The path to 60"}</h1>
-        <p className="lede">
-          {stop ? `Level ${journey.level}, in ${stop.name}. ` : "Level 60. "}
-          The gold road is your route. Tap any node for its quests, skips, talent points and trainer visits. The diamond signposts are choices:
-          tap one to pick your road. Drag to pan, scroll or pinch to zoom.
-        </p>
       </header>
 
       <main className="stage" ref={stageRef}>

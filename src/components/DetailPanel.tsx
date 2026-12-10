@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { DECISION_BY_ID, NODE_BY_ID, ROUTE_DECISION, SOURCES, TRACK_DECISION, type Decision, type DecisionId, type RouteNode } from "../data";
 import { isStepDone, lockedSteps, stageForNode, type Decided, type JourneyState, type Stage, type Step } from "../lib/journey";
 import { CONFIDENCE_TEXT, isArea, isChosen, levelsOf, levelText, talentAt, trainerAt, typeLabel, type Choices } from "../lib/route";
@@ -397,10 +398,15 @@ function JourneyBar({ journey, selectedId, onOpen }: { journey: JourneyState; se
 export function DetailPanel(props: Props) {
   const d = DECISION_BY_ID[props.selectedId];
   const n = NODE_BY_ID[props.selectedId];
+  const tipRef = useRef<HTMLElement>(null);
+  // a new stop starts at its top
+  useEffect(() => {
+    if (tipRef.current) tipRef.current.scrollTop = 0;
+  }, [props.selectedId]);
   return (
     <div className="panel">
       <JourneyBar journey={props.journey} selectedId={props.selectedId} onOpen={props.onOpen} />
-      <article className="tooltip" aria-live="polite">
+      <article className="tooltip" aria-live="polite" ref={tipRef}>
         {d ? <DecisionPanel {...props} d={d} /> : n ? <NodePanel {...props} n={n} /> : null}
       </article>
     </div>
