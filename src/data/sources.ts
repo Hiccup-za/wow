@@ -16,6 +16,7 @@ export const SOURCES = {
   tfg: { publisher: "The Forever Guides", title: "Alliance route 1–60", url: "https://theforeverguides.com/leveling/alliance/" },
   wfg: { publisher: "wow-forever.gg", title: "Night Elf levelling 1–60", url: "http://wow-forever.gg/guides/leveling/night-elf/" },
   bliz: { publisher: "Blizzard", title: "Explore the new dungeons of WoW: Forever", url: "https://worldofwarcraft.blizzard.com/en-us/news/24301455" },
+  blizraces: { publisher: "Blizzard", title: "Create the hero you want to be in WoW: Forever (race and class tables)", url: "https://worldofwarcraft.blizzard.com/en-us/news/24304075/" },
   blizleg: { publisher: "Blizzard", title: "Get to know the Forever Legacy System", url: "https://worldofwarcraft.blizzard.com/en-us/news/24307383/get-to-know-the-world-of-warcraft-forever-legacy-system" },
   ggds: { publisher: "games.gg", title: "Darkshore levelling guide (Forever)", url: "https://games.gg/world-of-warcraft/guides/wow-forever-darkshore-leveling-guide/" },
   drds: { publisher: "Daily Respawn", title: "Darkshore quest order (checked 12 Nov)", url: "https://dailyrespawn.com/article/darkshore-leveling-guide-wow-forever-auberdine-quest-order-levels-10-20" },

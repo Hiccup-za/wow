@@ -42,6 +42,7 @@ All route data lives in `src/data`, separate from the UI:
 | `talentPlan.ts` | Talent point per level for each build |
 | `trainer.ts` | New trainer spells by level |
 | `decisions.ts` | The two forks: options, wording and signpost positions |
+| `combos.ts` | Every playable race and class pairing in Forever, which are new, and which have a guide |
 | `sources.ts` | Every cited link |
 | `types.ts` | The `RouteNode` type and friends |
 
@@ -67,9 +68,12 @@ The site has two pages, both built by `vite.config.ts`:
 
 | Page | URL | Source |
 | --- | --- | --- |
-| Home: a list of guides | `/` | `index.html`, `src/home.ts`, `src/home.css` (no React) |
+| Home: every race and class pairing, as cards | `/` | `index.html`, `src/home.ts`, `src/home.css` (no React) |
 | Path to 60: the levelling map | `/path-to-60/` | `path-to-60/index.html`, `src/main.tsx` |
 
-To add a guide, add a card to the list in `index.html`.
+The home page draws one card per playable race and class pairing (56, from Blizzard's race and class tables), grouped by
+faction and race. A card with a guide is lit and links to it; the rest stay plain until their guide exists. To add a guide, add an entry to
+`GUIDES` in `src/data/combos.ts`, keyed `race-class` (for example `nightelf-priest`). `npm test` checks the 56 pairings and that
+every guide key is a real pairing.
 
 World of Warcraft is a trademark of Blizzard Entertainment. This is an unofficial fan guide.

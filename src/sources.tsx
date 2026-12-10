@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/source-sans-3/wght.css";
 import "./home.css";
 import "./sources.css";
-import { DECISIONS, NODES, SOURCES } from "./data";
+import { COMBO_SOURCE, COMBOS, DECISIONS, NODES, SOURCES } from "./data";
 import { SiteFooter } from "./components/SiteFooter";
 import { CONFIDENCE_TEXT, levelText, typeLabel } from "./lib/route";
 
@@ -33,7 +33,7 @@ function SourcesPage() {
         </div>
         <h1>Sources</h1>
         <p className="lede">
-          Every link the Path to 60 map cites, and how sure each stop is. WoW: Forever differs from Classic and from retail, so where a fact hasn't
+          Every link the guides cite, and how sure each Path to 60 stop is. WoW: Forever differs from Classic and from retail, so where a fact hasn't
           been confirmed for Forever it's labelled here, or left out of the guide.
         </p>
       </header>
@@ -60,6 +60,8 @@ function SourcesPage() {
                         </span>
                       ))}
                     </>
+                  ) : key === COMBO_SOURCE ? (
+                    "Cited by the race and class grid on the home page"
                   ) : (
                     "General reference"
                   )}
@@ -104,6 +106,22 @@ function SourcesPage() {
             </li>
           ))}
         </ul>
+
+        <h2 className="section-title">Race and class pairings</h2>
+        <div className="prose">
+          <p>
+            The home page shows one card for each of the {COMBOS.length} race and class pairings you can play in WoW: Forever, taken from{" "}
+            <a href={SOURCES[COMBO_SOURCE].url} target="_blank" rel="noreferrer noopener">
+              Blizzard's race and class tables
+            </a>
+            . Skyborne is split by faction: the Alliance's High Order and the Horde's Windshapers have different classes. Blizzard's intro names
+            one class for each, but its tables list five, so the tables are used here.
+          </p>
+          <p>
+            A New badge marks a pairing Blizzard names as new in Forever: Orc Mage, Troll Warlock, Undead Paladin, Human Hunter, Gnome Priest and
+            Dwarf Shaman. Skyborne is new as a whole race. Blizzard says the new pairings "include" these, so the list may not be complete.
+          </p>
+        </div>
 
         <h2 className="section-title">What's still unconfirmed</h2>
         <div className="prose">
