@@ -1,6 +1,8 @@
 // The night sky shader shared by the home page's live cards and the guide page's background:
 // slow aurora ribbons over a night sky, a soft moonlight halo, faint twinkling stars and a few
-// motes of light rising. Colours come from a theme per race and class pairing.
+// motes of light rising. Colours come from a theme per race and class pairing. A pairing's card
+// and its guide must always look like the same sky: change the shader or a theme here, never in
+// one place only, and check both after.
 
 type Hex = `#${string}`;
 
@@ -43,7 +45,8 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
 // Positions are in units of the drawing's height. uZoom packs more stars and motes into a tall
-// drawing so they stay small; uScroll moves the sky up with the page as it scrolls down.
+// drawing so they stay small; uScroll moves the stars and motes up with the page as it scrolls
+// down. The aurora stays put, so a long page keeps as much of it on screen as a card shows.
 const FRAG = `
 precision highp float;
 uniform vec2 uRes;
@@ -97,8 +100,8 @@ void main() {
 
   vec3 col = mix(uDeep, uSky, smoothstep(0.0, 1.1, uv.y));
 
-  // Two aurora ribbons, bent by slow noise. Scrolling drifts them more slowly than the stars.
-  vec2 pa = p - vec2(0.0, uScroll * 0.6);
+  // Two aurora ribbons, bent by slow noise.
+  vec2 pa = p;
   float warp = fbm(pa * 1.3 + vec2(t, -0.5 * t)) - 0.5;
   float band = pa.y * 2.2 + warp * 2.0 + sin(pa.x * 1.8 + t * 2.0) * 0.2;
   float sheen = 0.65 + 0.35 * fbm(vec2(pa.x * 5.0 + t * 1.5, pa.y * 1.2));
