@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { Pencil, RotateCcw } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { LevelBar } from "./LevelBar";
 import { DECISION_BY_ID, NODE_BY_ID, ROUTE_DECISION, TRACK_DECISION, type Decision, type DecisionId, type RouteNode } from "../data";
 import { isStepDone, lockedSteps, stageForNode, type Decided, type JourneyState, type Stage, type Step } from "../lib/journey";
-import { clampLevel } from "../lib/progress";
 import { isArea, isChosen, levelsOf, levelText, talentAt, trainerAt, typeLabel, type Choices } from "../lib/route";
 
 export type ChooseFn = (key: DecisionId, value: string) => void;
@@ -362,99 +361,31 @@ function NodePanel(props: Props & { n: RouteNode }) {
   );
 }
 
-/** Where you are on the whole journey, always at the top of the panel. */
-function JourneyBar(props: { journey: JourneyState; selectedId: string; onOpen: (id: string) => void; editing: boolean; onEdit: () => void }) {
-  const { journey, selectedId, onOpen, editing, onEdit } = props;
-  const { stages, current, finished, level } = journey;
+/** Where you are on the whole journey, beside the level on the level bar. */
+function JourneyWhere({ journey, selectedId, onOpen }: { journey: JourneyState; selectedId: string; onOpen: (id: string) => void }) {
+  const { stages, current, finished } = journey;
   const stop = stages[current];
-  const pct = ((level - 1) / 59) * 100;
   return (
-    <div className="journey-bar">
-      <div className="jb-row">
-        <button
-          type="button"
-          className="jb-level"
-          aria-expanded={editing}
-          aria-controls="jb-jump"
-          title="Start from a level"
-          onClick={onEdit}
-        >
-          Level {level}
-          <Pencil size={12} strokeWidth={2.2} aria-hidden="true" />
+    <>
+      <span className="jb-where">
+        {finished ? (
+          "Level 60. The road is done."
+        ) : (
+          <>
+            Stop {current + 1} of {stages.length}: <strong>{stop.node.name}</strong>
+          </>
+        )}
+      </span>
+      {!finished && selectedId !== stop.node.id ? (
+        <button type="button" className="link-btn small" onClick={() => onOpen(stop.node.id)}>
+          Back to your stop
         </button>
-        <span className="jb-where">
-          {finished ? (
-            "Level 60. The road is done."
-          ) : (
-            <>
-              Stop {current + 1} of {stages.length}: <strong>{stop.node.name}</strong>
-            </>
-          )}
-        </span>
-        {!finished && selectedId !== stop.node.id ? (
-          <button type="button" className="link-btn small" onClick={() => onOpen(stop.node.id)}>
-            Back to your stop
-          </button>
-        ) : null}
-      </div>
-      <div className="jb-bar" role="progressbar" aria-label="Level progress" aria-valuemin={1} aria-valuemax={60} aria-valuenow={level}>
-        <div style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-}
-
-/** "Start from level N", under the journey bar. */
-function JumpForm({ level, onJump, onReset, onClose }: { level: number; onJump: (level: number) => void; onReset: () => void; onClose: () => void }) {
-  const [value, setValue] = useState(String(level));
-  return (
-    <form
-      id="jb-jump"
-      className="jb-jump"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const L = clampLevel(Number(value));
-        onClose();
-        if (L !== level) onJump(L);
-      }}
-    >
-      <label htmlFor="jb-jump-input">Start from level</label>
-      <input
-        id="jb-jump-input"
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={60}
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") onClose();
-        }}
-      />
-      <button type="submit" className="stone-btn small">
-        Start here
-      </button>
-      <button
-        type="button"
-        className="reset-btn"
-        aria-label="Reset all progress"
-        title="Reset all progress"
-        onClick={() => {
-          onClose();
-          onReset();
-        }}
-      >
-        <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />
-      </button>
-      <button type="button" className="stone-btn small jb-cancel" onClick={onClose}>
-        Cancel
-      </button>
-    </form>
+      ) : null}
+    </>
   );
 }
 
 export function DetailPanel(props: Props) {
-  const [editingLevel, setEditingLevel] = useState(false);
   const d = DECISION_BY_ID[props.selectedId];
   const n = NODE_BY_ID[props.selectedId];
   const tipRef = useRef<HTMLElement>(null);
@@ -464,18 +395,9 @@ export function DetailPanel(props: Props) {
   }, [props.selectedId]);
   return (
     <div className="panel">
-      <div className="jb-wrap">
-        <JourneyBar
-          journey={props.journey}
-          selectedId={props.selectedId}
-          onOpen={props.onOpen}
-          editing={editingLevel}
-          onEdit={() => setEditingLevel((e) => !e)}
-        />
-      </div>
-      {editingLevel ? (
-        <JumpForm level={props.journey.level} onJump={props.onJump} onReset={props.onReset} onClose={() => setEditingLevel(false)} />
-      ) : null}
+      <LevelBar level={props.journey.level} onJump={props.onJump} onReset={props.onReset}>
+        <JourneyWhere journey={props.journey} selectedId={props.selectedId} onOpen={props.onOpen} />
+      </LevelBar>
       <article className="tooltip" aria-live="polite" ref={tipRef}>
         {d ? <DecisionPanel {...props} d={d} /> : n ? <NodePanel {...props} n={n} /> : null}
       </article>

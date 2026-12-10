@@ -3,7 +3,7 @@ import "@fontsource-variable/source-sans-3/wght.css";
 import "./home.css";
 import { mountCardShaders } from "./cardShader";
 import { mountSiteFooter } from "./siteFooter";
-import { CLASSES, FACTIONS, RACES, combosFor, type Combo, type Race } from "./data/combos";
+import { CLASSES, FACTIONS, RACES, combosFor, raceLabel, type Combo } from "./data/combos";
 
 type Child = Node | string | null | undefined | false;
 
@@ -17,22 +17,15 @@ function h(tag: string, attrs: Record<string, string> = {}, ...children: Child[]
   return el;
 }
 
-const raceLabel = (r: Race) => (r.variant ? `${r.name} (${r.variant})` : r.name);
-
-/** One card: a link when the pairing has a guide, a plain tile when it has none yet. */
+/** One card: a link to the pairing's guide, with its sky behind it. */
 function card(c: Combo): HTMLElement {
   const cls = CLASSES[c.classId];
-  const hidden = h("span.sr-only", {}, `${raceLabel(c.race)} `);
-  const name = h("span.combo-class", {}, cls.name);
   const badge = c.isNew ? h("span.combo-new", {}, "New") : null;
-
-  const tile = c.guide
-    ? h(
-        "a.combo.live",
-        { href: c.guide.href, "data-combo": c.key, "aria-label": `${raceLabel(c.race)} ${cls.name}: ${c.guide.title}` },
-        h("span.combo-text", {}, badge, name),
-      )
-    : h("div.combo", {}, h("span.combo-text", {}, hidden, badge, name));
+  const tile = h(
+    "a.combo.live",
+    { href: c.guide.href, "data-combo": c.key, "aria-label": `${raceLabel(c.race)} ${cls.name}: ${c.guide.title}` },
+    h("span.combo-text", {}, badge, h("span.combo-class", {}, cls.name)),
+  );
   tile.style.setProperty("--cls", cls.color);
   return h("li", {}, tile);
 }

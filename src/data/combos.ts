@@ -53,23 +53,38 @@ export const FACTIONS: { id: Faction; name: string }[] = [
 
 export const COMBO_SOURCE: SourceId = "blizraces";
 
-/** Pairings that have a guide, keyed by `${raceId}-${classId}`. Every other pairing shows as planned. */
-export const GUIDES: Record<string, { title: string; href: string }> = {
-  "nightelf-priest": { title: "Path to 60", href: "/path-to-60/" },
+export interface Guide {
+  title: string;
+  href: string;
+  /** Not built yet: the page has the guide's layout, its sky and the level bar, but no route. */
+  skeleton: boolean;
+}
+
+/** Guides with a route. Every other pairing has a skeleton guide at /guides/<key>/. */
+const BUILT: Record<string, Guide> = {
+  "nightelf-priest": { title: "Path to 60", href: "/path-to-60/", skeleton: false },
 };
+
+export const guideFor = (key: string): Guide => BUILT[key] ?? { title: "Path to 60", href: `/guides/${key}/`, skeleton: true };
+
+/** "Skyborne (High Order)", or just the race's name. */
+export const raceLabel = (r: Race) => (r.variant ? `${r.name} (${r.variant})` : r.name);
 
 export interface Combo {
   key: string;
   race: Race;
   classId: ClassId;
   isNew: boolean;
-  guide?: { title: string; href: string };
+  guide: Guide;
 }
 
 export const combosFor = (race: Race): Combo[] =>
   race.classes.map((c) => {
     const key = `${race.id}-${c}`;
-    return { key, race, classId: c, isNew: !!race.newClasses?.includes(c), guide: GUIDES[key] };
+    return { key, race, classId: c, isNew: !!race.newClasses?.includes(c), guide: guideFor(key) };
   });
 
 export const COMBOS: Combo[] = RACES.flatMap(combosFor);
+
+/** Every pairing's guide, keyed by `${raceId}-${classId}`. */
+export const GUIDES: Record<string, Guide> = Object.fromEntries(COMBOS.map((c) => [c.key, c.guide]));

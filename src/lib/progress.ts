@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { DECISIONS, type DecisionId, type TalentTrack, type ZoneRoute } from "../data";
 import { checksUpToLevel, journeyState, type Decided } from "./journey";
+import { clampLevel } from "./level";
 
 export interface Progress {
   version: 2;
@@ -14,7 +15,7 @@ export interface Progress {
 
 const KEY = "path-to-60:progress";
 
-export const clampLevel = (n: number): number => Math.min(60, Math.max(1, Math.round(Number.isFinite(n) ? n : 1)));
+export { clampLevel };
 
 const fresh = (): Progress => ({
   version: 2,

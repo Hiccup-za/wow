@@ -28,6 +28,19 @@ Everything is drawn in SVG and CSS. No Blizzard art.
   `<SiteFooter />` (`src/components/SiteFooter.tsx`); plain pages add an empty `<footer data-site-footer>` and call
   `mountSiteFooter()` from `src/siteFooter.ts`. New pages should use one of these, not their own footer.
 
+## Every pairing's guide and sky
+
+- Every race and class pairing has a guide. The Night Elf Priest has the full map at `/path-to-60/`; every other
+  pairing has a skeleton at `/guides/<race>-<class>/`: the guide's layout and the shared level bar, with no route yet.
+  Those pages are written by `npm run pages` (`scripts/guide-pages.ts`) from `src/data/combos.ts`; `npm test` fails
+  if they're out of date.
+- The level bar (`src/components/LevelBar.tsx`) is the one level component every guide uses: the level, "Start from
+  level" and reset. Pass what goes beside the level as children. Don't build another.
+- Each pairing has its own sky, drawn by a WebGL shader behind its card on the home page and behind its guide.
+  `src/sky/themes.ts` picks a scene and six colours per pairing, from the race's homeland and the class's magic;
+  `src/sky/scenes.ts` holds the scenes (aurora, smoke, ley lines, flame, storm, caustics, frost, holy rays, nebula,
+  vortex, magma, ink, clouds, wind, interference, veins, dunes). A card and its guide always draw the same theme.
+
 ## Data
 
 All route data lives in `src/data`, separate from the UI:

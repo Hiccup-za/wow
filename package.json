@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "pages": "node scripts/guide-pages.ts"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.2",

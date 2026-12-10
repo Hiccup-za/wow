@@ -15,8 +15,8 @@ export { ROTATIONS, rotationAt } from "./rotation";
 export type { RotationPhase, RotationStep } from "./rotation";
 export { DECISIONS, DECISION_BY_ID, ROUTE_DECISION, TRACK_DECISION } from "./decisions";
 export type { Decision, DecisionId, DecisionOption } from "./decisions";
-export { CLASSES, COMBOS, COMBO_SOURCE, FACTIONS, GUIDES, RACES, combosFor } from "./combos";
-export type { ClassId, Combo, Faction, Race } from "./combos";
+export { CLASSES, COMBOS, COMBO_SOURCE, FACTIONS, GUIDES, RACES, combosFor, guideFor, raceLabel } from "./combos";
+export type { ClassId, Combo, Faction, Guide, Race } from "./combos";
 
 export const NODES: RouteNode[] = [
   ...routeNodes,

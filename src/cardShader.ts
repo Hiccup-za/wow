@@ -1,7 +1,8 @@
 // Calm animated backgrounds for the home page's live cards. One shared WebGL context draws each
 // card in turn and copies the frame onto that card's own 2D canvas, so any number of cards stay
-// within the browser's WebGL context limit. Without WebGL the cards keep their CSS gradient.
-import { createSky, themeFor, type SkyTheme } from "./nightSky";
+// within the browser's WebGL context limit. Only cards on screen are drawn, at most 30 times a
+// second, so a grid of every pairing stays light. Without WebGL the cards keep their CSS gradient.
+import { createSky, themeFor, type SkyTheme } from "./sky";
 
 interface Card {
   el: HTMLElement;
@@ -27,8 +28,8 @@ export function mountCardShaders(elements: Iterable<HTMLElement>) {
     const th = themes[i];
     el.style.setProperty("--fx-deep", th.deep);
     el.style.setProperty("--fx-sky", th.sky);
-    el.style.setProperty("--fx-a", th.aurora[0]);
-    el.style.setProperty("--fx-b", th.aurora[1]);
+    el.style.setProperty("--fx-a", th.accents[0]);
+    el.style.setProperty("--fx-b", th.accents[1]);
     el.style.setProperty("--fx-light", th.light);
     el.style.setProperty("--fx-mote", th.mote);
   });
@@ -42,7 +43,7 @@ export function mountCardShaders(elements: Iterable<HTMLElement>) {
   if (!drawSky) return;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
   const cards: Card[] = [];
   els.forEach((el, i) => {
@@ -89,11 +90,19 @@ export function mountCardShaders(elements: Iterable<HTMLElement>) {
   let lost = false;
   const start = performance.now();
   let last = start;
+  let drawn = -Infinity;
 
   const tick = (now: number) => {
     frame = 0;
     if (lost) return;
     const still = reduceMotion.matches;
+    // Hold to about 30 frames a second, unless a hover is easing.
+    const easingNow = cards.some((c) => c.visible && c.hover !== c.hoverTarget);
+    if (!still && !easingNow && now - drawn < 33) {
+      wake();
+      return;
+    }
+    drawn = now;
     const time = still ? 6 : (now - start) / 1000;
     const dt = Math.min(now - last, 100);
     last = now;
