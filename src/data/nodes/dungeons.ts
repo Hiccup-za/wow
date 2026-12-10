@@ -13,7 +13,7 @@ export const dungeonsNodes: RouteNode[] = [
     branch: "east",
     position: { lane: 150, atLevel: 17.6 },
     edges: [{ to: "track", kind: "spur" }],
-    summary: "New in Forever. A level 13–18 dungeon beneath Ironforge, easy to reach for the Alliance. Bind on Forever's free route runs it from Loch Modan.",
+    summary: "New in Forever. A level 13–18 dungeon beneath Ironforge, easy to reach for the Alliance. Run it while you quest in Loch Modan.",
     details: {
       hubs: [
         "5 quests on the route",
@@ -34,7 +34,7 @@ export const dungeonsNodes: RouteNode[] = [
     levels: [16, 26],
     position: { lane: 150, atLevel: 19.8 },
     edges: [{ to: "track", kind: "spur" }],
-    summary: "Under Westfall. On Bind on Forever's free route.",
+    summary: "Under Westfall. Run it while you quest there.",
     details: {
       hubs: [
         "7 quests on the route",
@@ -68,7 +68,7 @@ export const dungeonsNodes: RouteNode[] = [
     levels: [23, 32],
     position: { lane: 150, atLevel: 24.6 },
     edges: [{ to: "track", kind: "spur" }],
-    summary: "In Stormwind. On Bind on Forever's free route.",
+    summary: "In Stormwind, a short ride from Duskwood and Redridge.",
     details: {
       hubs: [
         "6 quests on the route",
@@ -191,7 +191,7 @@ export const dungeonsNodes: RouteNode[] = [
     isNew: true,
     position: { lane: 150, atLevel: 42.5 },
     edges: [{ to: "track", kind: "spur" }],
-    summary: "New in Forever. An ogre fortress in the north of the Riverglades. Blizzard corrected its range to 40–45.",
+    summary: "New in Forever. An ogre fortress in the north of the Riverglades. Levels 40–45.",
     details: {
       hubs: [
         "5 quests on the route",

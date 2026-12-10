@@ -59,6 +59,7 @@ export function JumpModal({ level, back, decisions, initial, clears, onConfirm, 
                       onChange={() => setPicks((p) => ({ ...p, [d.key]: o.value }))}
                     />
                     <span className="choice-label">{o.label}</span>
+                    <span className="choice-style">{o.playstyle}</span>
                     <span className="choice-hint">{o.hint}</span>
                     <span className="choice-cta">{on ? "✓ Your choice" : "I took this"}</span>
                   </label>

@@ -78,17 +78,18 @@ export default function App() {
   }, [scrollReq]);
 
   useEffect(() => {
-    const go = (h: ReturnType<typeof readHash>) => {
+    // On load the stop opens in the panel but the map stays on the whole map; a later link click flies there.
+    const go = (h: ReturnType<typeof readHash>, fly: boolean) => {
       if (h.node) {
         const id = h.node;
         setSelectedId(id);
-        window.setTimeout(() => mapRef.current?.focusNode(id), 60);
+        if (fly) window.setTimeout(() => mapRef.current?.focusNode(id), 60);
       } else if (h.section) {
         document.getElementById(h.section)?.scrollIntoView({ block: "start" });
       }
     };
-    go(initial);
-    const onHash = () => go(readHash());
+    go(initial, false);
+    const onHash = () => go(readHash(), true);
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [initial]);

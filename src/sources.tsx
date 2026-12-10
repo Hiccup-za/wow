@@ -173,6 +173,11 @@ function SourcesPage() {
             Wowhead's and Mobalytics' Forever pages block automated reading, so details credited to them come from the original prototype's
             research, not a fresh check. Item drop rates and dungeon loot tables are left out on purpose.
           </p>
+          <p>
+            The Menethil Harbor flight master's coordinates are from Classic. Blizzard published no level range for Shen'dralas: 38 to 45 comes
+            from the quests players have recorded there. Blizzard corrected Krol'dok Stronghold's range to 40 to 45. WowHandbook places its
+            Badlands section at 38 to 43, a little later than the Badlands stop.
+          </p>
         </div>
       </main>
 

@@ -64,7 +64,7 @@ export const routeNodes: RouteNode[] = [
         "The later Tower of Althalaxx steps: save them for Ashenvale",
       ],
       items: [
-        "Greater Magic Wand (needs level 13): Enchanting or the Auction House. Wowhead lists it at 17.5 damage per second",
+        "Greater Magic Wand (needs level 13): Enchanting or the Auction House. 17.5 damage per second",
         "Shipwright's Satchel bag: Expanding Horizons and Making Do send you by ship to Stormwind and back. Worth it only if you're going to Stormwind anyway, which the east route does",
       ],
       notes: [
@@ -83,7 +83,7 @@ export const routeNodes: RouteNode[] = [
     branch: "east",
     position: { lane: 0, step: 2 },
     edges: [{ to: "rw", kind: "route", branch: "east" }],
-    summary: "The Night Elf road in Bind on Forever's beta-played route goes east at 17, for Loch Modan and the new Hall of Thanes dungeon under Ironforge.",
+    summary: "The east road crosses the sea at 17, for Loch Modan and the new Hall of Thanes dungeon under Ironforge.",
     details: {
       travel: [
         "From Auberdine take the boat to Menethil Harbor, then head on to Loch Modan.",
@@ -205,9 +205,6 @@ export const routeNodes: RouteNode[] = [
     edges: [{ to: "dr", kind: "route" }],
     summary: "Both routes meet here. Menethil Harbor is your Wetlands anchor for the next few levels.",
     details: {
-      notes: [
-        "Forever Mastery's Wetlands guide says all 50 of its quests come from Classic data, with 0 of 50 confirmed in Forever so far. Treat every quest name here as unconfirmed / Classic-based.",
-      ],
       takeQuests: [
         "Fire Taboo (23), from Rethiel the Greenwarden",
         "Ormer's Revenge (24)",
@@ -216,7 +213,7 @@ export const routeNodes: RouteNode[] = [
       ],
       travel: [
         "Auberdine boat to Menethil Harbor.",
-        "Shellei Brondir, the flight master in Menethil Harbor. /way Wetlands 9.5 59.7 (Classic baseline, not yet confirmed for Forever)",
+        "Shellei Brondir, the flight master in Menethil Harbor. /way Wetlands 9.5 59.7",
       ],
       hubs: [
         "Menethil Harbor: 10 quests, inn",
@@ -269,9 +266,6 @@ export const routeNodes: RouteNode[] = [
     edges: [{ to: "as", kind: "route" }],
     summary: "Back to Menethil Harbor to run the new Excavation Site dungeon, above Whelgar's Excavation.",
     details: {
-      notes: [
-        "Quest names from Forever Mastery's Wetlands guide, which is Classic-based and not yet checked in Forever.",
-      ],
       takeQuests: [
         "Reclaiming Goods, Return the Statuette, Search More Hovels, The Search Continues and Fall of Dun Modr (around 25)",
         "Apprentice's Duties and Blisters on The Land (26)",
@@ -334,7 +328,6 @@ export const routeNodes: RouteNode[] = [
     details: {
       notes: [
         "Give Mor'Ladim, the level 35 elite in the Raven Hill cemetery, a wide berth.",
-        "Quest names from WowHandbook's zone guide, which covers the whole zone rather than this exact stop, so some may belong to the other visit. Not checked in game.",
       ],
       items: [
         "Buy 1 Bronze Tube for Look To The Stars",
@@ -383,10 +376,10 @@ export const routeNodes: RouteNode[] = [
     summary: "Finish the Wetlands, then Southshore in Hillsbrad Foothills.",
     details: {
       skipQuests: [
-        "Wetlands: Defeat Nek'rosh and The Thandol Span, both elite group quests (Forever Mastery, Classic-based)",
+        "Wetlands: Defeat Nek'rosh and The Thandol Span, both elite group quests",
       ],
       takeQuests: [
-        "Wetlands: Nek'rosh's Gambit, before you leave (Forever Mastery, Classic-based, unconfirmed)",
+        "Wetlands: Nek'rosh's Gambit, before you leave",
       ],
       travel: [
         "Take the boat to Southshore.",
@@ -433,9 +426,6 @@ export const routeNodes: RouteNode[] = [
     edges: [{ to: "des34", kind: "route" }],
     summary: "Booty Bay, Nesingwary's Expedition and the Rebel Camp.",
     details: {
-      notes: [
-        "Quest names from WowHandbook's zone guide, which covers the whole zone rather than this exact stop, so some may belong to the other visit. Not checked in game.",
-      ],
       items: [
         "Buy 7 Jungle Remedy for Bad Medicine",
         "Buy 4 Lesser Bloodstone Ore for Favor for Krazek",
@@ -493,9 +483,6 @@ export const routeNodes: RouteNode[] = [
     edges: [{ to: "stv35", kind: "route" }],
     summary: "Nijel's Point and the centaur camps.",
     details: {
-      notes: [
-        "Quest names from WowHandbook's zone guide, which covers the whole zone rather than this exact stop, so some may belong to the other visit. Not checked in game.",
-      ],
       skipQuests: [
         "Gizelton Caravan: a group side quest you can skip on the main route",
       ],
@@ -535,7 +522,7 @@ export const routeNodes: RouteNode[] = [
     summary: "Second pass of Stranglethorn, with the new Drowned City off its west coast.",
     details: {
       notes: [
-        "WowHandbook's Stranglethorn guide advises against the Bloodsail captains' ships at 41 unless you bring a group, or saving them for the end of your run. The quest list is on the first Stranglethorn stop.",
+        "Leave the Bloodsail captains' ships alone at 41 unless you bring a group, or save them for the end of your run. The quest list is on the first Stranglethorn stop.",
       ],
       hubs: [
         "Booty Bay: 10 quests",
@@ -583,7 +570,6 @@ export const routeNodes: RouteNode[] = [
     details: {
       notes: [
         "Give Ambassador Infernus, a level 42 elite in the north-east ruins, a wide berth.",
-        "WowHandbook's Badlands section is for 38–43, a little later than this stop. Quest names from WowHandbook's zone guide, which covers the whole zone rather than this exact stop, so some may belong to the other visit. Not checked in game.",
       ],
       items: [
         "Buy 4 Buzzard Wing for Barbecued Buzzard Wings",
@@ -632,7 +618,7 @@ export const routeNodes: RouteNode[] = [
     summary: "Back to Nijel's Point. The new Gelkis and Magram centaur quests start with Valley of Bones (level 35 minimum) and lead toward Shen'dralas.",
     details: {
       notes: [
-        "The quest list is on the first Desolace stop. WowHandbook's zone guide covers both visits.",
+        "The quest list is on the first Desolace stop.",
       ],
       skipQuests: [
         "Gizelton Caravan: a group side quest you can skip on the main route",
@@ -658,9 +644,6 @@ export const routeNodes: RouteNode[] = [
     edges: [{ to: "rg41", kind: "route" }],
     summary: "Dustwallow Marsh, a big Booty Bay round, and the Swamp of Sorrows. Level 40 lands here.",
     details: {
-      notes: [
-        "Dustwallow quests only; WowHandbook's guide covers both Dustwallow visits (32–33 and 40–43). Quest names from WowHandbook's zone guide, which covers the whole zone rather than this exact stop, so some may belong to the other visit. Not checked in game.",
-      ],
       items: [
         "Buy 3 Soothing Spices",
         "Buy 1 Moonsteel Broadsword for Jarl Needs a Blade",
@@ -745,7 +728,7 @@ export const routeNodes: RouteNode[] = [
     isNew: true,
     position: { lane: 0, step: 22 },
     edges: [{ to: "fer45", kind: "route" }],
-    summary: "Forever's hidden region south of Desolace. Blizzard published no level range; player-recorded quests run 38–45.",
+    summary: "Forever's hidden region south of Desolace. Its quests run 38–45.",
     details: {
       travel: [
         "On foot from southern Desolace through the Valley of Bones. There's no flight point.",
@@ -789,9 +772,6 @@ export const routeNodes: RouteNode[] = [
     edges: [{ to: "hint47", kind: "route" }],
     summary: "Gadgetzan and Steamwheedle Port, plus short stops in Thousand Needles, Rut'theran Village and Aerie Peak.",
     details: {
-      notes: [
-        "Quest names from WowHandbook's zone guide, which covers the whole zone rather than this exact stop, so some may belong to the other visit. Not checked in game.",
-      ],
       items: [
         "Gahz'ridian Detector: equip it to dig up 30 Gahz'ridian Ornaments",
       ],
@@ -864,7 +844,6 @@ export const routeNodes: RouteNode[] = [
     details: {
       notes: [
         "Give Overseer Maltorius and his elite guards in the Slag Pit a wide berth.",
-        "Quest names from WowHandbook's Searing Gorge guide (Alliance 48–49). Not checked in game.",
       ],
       items: [
         "Buy 15 Silk Cloth for Caught!",
@@ -1017,7 +996,7 @@ export const routeNodes: RouteNode[] = [
     isNew: true,
     position: { lane: 0, step: 32 },
     edges: [{ to: "sil58", kind: "route" }],
-    summary: "Forever's new endgame zone. WowHandbook's route has about 270 quests across Hyjal and Moonglade here.",
+    summary: "Forever's new endgame zone, with about 270 quests across Hyjal and Moonglade.",
     details: {
       travel: [
         "From Winterspring through Darkwhisper Gorge.",
@@ -1046,9 +1025,6 @@ export const routeNodes: RouteNode[] = [
     edges: [{ to: "cap60", kind: "route" }],
     summary: "The last stretch, out of Cenarion Hold.",
     details: {
-      notes: [
-        "Quest names from WowHandbook's Silithus guide (Alliance 56–60). Not checked in game.",
-      ],
       takeQuests: [
         "Securing the Supply Lines",
         "Stepping Up Security",

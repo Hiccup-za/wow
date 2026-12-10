@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISC_PLAN, NODE_BY_ID, NODES, SHADOW_PLAN, SOURCES } from "../data";
+import { DECISIONS, DISC_PLAN, NODE_BY_ID, NODES, ROTATIONS, SHADOW_PLAN, SOURCES } from "../data";
 import { isChosen, roadInOrder, talentAt } from "../lib/route";
 
 const allText = (o: unknown): string[] =>
@@ -32,6 +32,15 @@ describe("route data", () => {
 
   it("uses no em dashes in any copy", () => {
     for (const n of NODES) for (const t of allText(n)) expect(t.includes("—"), `${n.id}: ${t}`).toBe(false);
+  });
+
+  it("never names another guide in the app's copy", () => {
+    const publishers = [...new Set(Object.values(SOURCES).map((s) => s.publisher))];
+    const copy = [...NODES.map((n) => [n.name, n.label, n.summary, n.details]), ...DECISIONS.map((d) => [d.question, d.advice, d.options]), ROTATIONS].flatMap(allText);
+    for (const t of copy) {
+      for (const p of publishers) expect(t.toLowerCase().includes(p.toLowerCase()), `${p} in: ${t}`).toBe(false);
+      expect(/\bguides?\b|disagree/i.test(t), t).toBe(false);
+    }
   });
 
   it("uses British spelling for levelling", () => {

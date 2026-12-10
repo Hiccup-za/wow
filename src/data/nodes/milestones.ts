@@ -74,7 +74,7 @@ export const milestonesNodes: RouteNode[] = [
     summary: "Unlocks at level 40 at your Priest trainer. Keep two builds and swap outside combat.",
     details: {
       notes: [
-        "A natural pair: your Shadow questing build plus a dungeon-healing build (Timesaver has a Discipline healer 40–60 build).",
+        "A natural pair: your Shadow questing build plus a dungeon-healing build.",
       ],
     },
     confidence: "forever",

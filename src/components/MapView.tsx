@@ -338,7 +338,7 @@ export function MapView({ choices, decided, level, done, selectedId, onSelect, h
     [animateTo, centreOn, fitView],
   );
 
-  // Track size; set the first view once we know it.
+  // Track size; the first view is always the whole map. It only zooms in when you ask it to.
   useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -347,7 +347,7 @@ export function MapView({ choices, decided, level, done, selectedId, onSelect, h
       const prev = size.current;
       size.current = { w: r.width, h: r.height };
       if (!view.current) {
-        view.current = r.width < 760 ? centreOn(herePoint(levelRef.current), 0.85) : fitView();
+        view.current = fitView();
         apply();
       } else if (prev.w && prev.h) {
         // keep the same world point in the centre when the box resizes

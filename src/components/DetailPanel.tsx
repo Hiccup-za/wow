@@ -71,13 +71,26 @@ function Choice({ d, choices, decided, onChoose, onOpen, full }: { d: Decision; 
               <button type="button" role="radio" aria-checked={on} className="choice-btn" onClick={() => onChoose(d.key, o.value)}>
                 <span className="choice-label">{o.label}</span>
                 {o.value === d.recommended ? <span className="rec">Recommended</span> : null}
+                <span className="choice-style">{o.playstyle}</span>
                 <span className="choice-hint">{o.hint}</span>
                 {full ? (
-                  <ul className="choice-points">
-                    {o.points.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
+                  <>
+                    <span className="choice-sub">You get</span>
+                    <ul className="choice-points gains">
+                      {o.gains.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                    <span className="choice-sub">You give up</span>
+                    <ul className="choice-points costs">
+                      {o.costs.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                    <span className="choice-pick">
+                      <strong>Pick this if</strong> {o.pickIf.charAt(0).toLowerCase() + o.pickIf.slice(1)}
+                    </span>
+                  </>
                 ) : null}
                 <span className="choice-cta">{on ? "✓ Your choice" : made ? "Switch to this" : "Choose this"}</span>
               </button>
@@ -92,7 +105,7 @@ function Choice({ d, choices, decided, onChoose, onOpen, full }: { d: Decision; 
       </div>
       {!full ? (
         <button type="button" className="link-btn small" onClick={() => onOpen(d.id)}>
-          Compare both roads
+          {d.key === "track" ? "Compare both builds" : "Compare both roads"}
         </button>
       ) : null}
     </div>
@@ -151,6 +164,9 @@ function Checklist(props: Props & { stage: Stage }) {
             {s.id === nextId ? <span className="next-tag">Next</span> : null}
           </div>
           <p className="step-note">{s.decision.question}</p>
+          <p className="step-note advice">
+            <strong>Recommended:</strong> {s.decision.advice}
+          </p>
           {stage.index <= journey.current ? <Choice d={s.decision} choices={choices} decided={decided} onChoose={onChoose} onOpen={onOpen} /> : null}
         </li>,
       );
@@ -230,6 +246,9 @@ function DecisionPanel(props: Props & { d: Decision }) {
         </p>
       </header>
       <p className="tip-summary">{d.question}</p>
+      <p className="advice">
+        <strong>Recommended:</strong> {d.advice}
+      </p>
       <Choice d={d} choices={choices} decided={decided} onChoose={onChoose} onOpen={onOpen} full />
       <p className="soft-note">You can change your mind later. The map, your checklist and your road all follow the choice.</p>
     </>

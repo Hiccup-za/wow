@@ -824,8 +824,45 @@ a {
   font-weight: 700;
   line-height: 15px;
 }
+.choice-style {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--parch);
+}
+.choice-sub {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tip-grey);
+}
+.choice-points.gains li::marker {
+  color: var(--tip-green);
+}
+.choice-points.costs li::marker {
+  color: var(--tip-red);
+}
+.choice-pick {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--parch);
+}
+.choice-pick strong {
+  color: var(--gold);
+}
+.advice {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--parch);
+}
+.advice strong {
+  color: #8fd48f;
+}
 .choice-points {
-  margin: 6px 0 2px;
+  margin: 2px 0 2px;
   padding-left: 16px;
   font-size: 12.5px;
   line-height: 17px;
