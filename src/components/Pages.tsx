@@ -102,12 +102,15 @@ export function ProgressBox(props: { level: number; onJump: (level: number) => v
         </form>
         <button
           type="button"
-          className="link-btn small"
+          className="stone-btn small danger"
           onClick={() => {
-            if (window.confirm("Start the journey again from level 1? Your ticks and choices on this device are cleared.")) onReset();
+            if (window.confirm("Reset all progress? Every ticked step and both choices are cleared, and you start again at level 1.")) {
+              setJump("1");
+              onReset();
+            }
           }}
         >
-          Start over
+          Reset all progress
         </button>
       </div>
     </section>

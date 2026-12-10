@@ -92,6 +92,13 @@ export default function App() {
     [toggle, select],
   );
 
+  /** Clear everything and go back to the first stop. */
+  const resetAll = useCallback(() => {
+    reset();
+    select("teld");
+    mapRef.current?.focusNode("teld");
+  }, [reset, select]);
+
   const onChoose = useCallback(
     (key: DecisionId, value: string) => {
       if (key === "route") choose("route", value as ZoneRoute);
@@ -145,9 +152,9 @@ export default function App() {
         </defs>
       </svg>
 
-      <RoadList choices={choices} decided={progress.decided} journey={journey} selectedId={selectedId} onOpen={openFromList} />
+      <ProgressBox level={journey.level} onJump={jumpToLevel} onReset={resetAll} />
 
-      <ProgressBox level={journey.level} onJump={jumpToLevel} onReset={reset} />
+      <RoadList choices={choices} decided={progress.decided} journey={journey} selectedId={selectedId} onOpen={openFromList} />
 
       <SourcesSection onOpen={openFromList} />
 

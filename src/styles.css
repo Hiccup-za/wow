@@ -241,6 +241,14 @@ a {
   outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
 }
+.stone-btn.danger {
+  color: #ffb3a6;
+  border-color: #8a4a3a;
+  background: linear-gradient(#3a1d17, #1c0e0b);
+}
+.stone-btn.danger:hover {
+  background: linear-gradient(#4a2419, #26120d);
+}
 .stone-btn.icon {
   width: 34px;
   padding: 0;
