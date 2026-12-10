@@ -19,19 +19,6 @@ function h(tag: string, attrs: Record<string, string> = {}, ...children: Child[]
 
 const raceLabel = (r: Race) => (r.variant ? `${r.name} (${r.variant})` : r.name);
 
-/** The corner arrow on a card with a guide. */
-function arrow(): SVGSVGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("class", "combo-go");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", "M7 17 17 7M8 7h9v9");
-  svg.append(path);
-  return svg;
-}
-
 /** One card: a link when the pairing has a guide, a plain tile when it has none yet. */
 function card(c: Combo): HTMLElement {
   const cls = CLASSES[c.classId];
@@ -44,7 +31,6 @@ function card(c: Combo): HTMLElement {
         "a.combo.live",
         { href: c.guide.href, "data-combo": c.key, "aria-label": `${raceLabel(c.race)} ${cls.name}: ${c.guide.title}` },
         h("span.combo-text", {}, badge, name),
-        arrow(),
       )
     : h("div.combo", {}, h("span.combo-text", {}, hidden, badge, name));
   tile.style.setProperty("--cls", cls.color);

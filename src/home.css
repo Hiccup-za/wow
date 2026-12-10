@@ -249,25 +249,6 @@ body {
   color: #fff;
 }
 
-.combo-go {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 18px;
-  height: 18px;
-  padding: 3px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.35);
-  fill: none;
-  stroke: var(--fx-light);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition:
-    transform 0.15s ease,
-    background 0.15s ease;
-}
-
 .combo.live:hover,
 .combo.live:focus-visible {
   transform: translateY(-2px);
@@ -278,12 +259,6 @@ body {
 .combo.live:focus-visible {
   outline: 2px solid var(--fx-light);
   outline-offset: 3px;
-}
-
-.combo.live:hover .combo-go,
-.combo.live:focus-visible .combo-go {
-  transform: translate(1px, -1px);
-  background: rgb(0 0 0 / 0.5);
 }
 
 @keyframes combo-spin {
@@ -328,8 +303,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .combo.live,
   .combo.live::before,
-  .combo.live::after,
-  .combo-go {
+  .combo.live::after {
     animation: none;
     transition: none;
   }
