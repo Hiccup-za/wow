@@ -8,7 +8,7 @@ import { COMBO_SOURCE, COMBOS, DECISIONS, NODES, ROTATIONS, SOURCES, TRACK_DECIS
 import { SiteFooter } from "./components/SiteFooter";
 import { CONFIDENCE_TEXT, levelText, typeLabel } from "./lib/route";
 
-const stopHref = (id: string) => `/path-to-60/#/node/${encodeURIComponent(id)}`;
+const stopHref = (id: string) => `/path-to-60/#/node/${encodeURIComponent(id)}/focus`;
 
 /** Nodes and the two forks, in one list, ordered by the level they start at. */
 const STOPS = [

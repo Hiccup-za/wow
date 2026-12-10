@@ -15,13 +15,13 @@ import type { Choices } from "./lib/route";
 
 const known = (id: string) => !!NODE_BY_ID[id] || !!DECISION_BY_ID[id];
 
-/** #/node/<id> opens a stop; #/road scrolls to the road list. */
-function readHash(): { node: string | null; section: string | null } {
+/** #/node/<id> opens a stop; #/node/<id>/focus also flies the map there (links from the Sources page); #/road scrolls to the road list. */
+function readHash(): { node: string | null; section: string | null; focus: boolean } {
   const h = window.location.hash.replace(/^#\/?/, "");
-  const [a, b] = h.split("/");
-  if (a === "node" && b && known(decodeURIComponent(b))) return { node: decodeURIComponent(b), section: null };
-  if (a === "road") return { node: null, section: a };
-  return { node: null, section: null };
+  const [a, b, c] = h.split("/");
+  if (a === "node" && b && known(decodeURIComponent(b))) return { node: decodeURIComponent(b), section: null, focus: c === "focus" };
+  if (a === "road") return { node: null, section: a, focus: false };
+  return { node: null, section: null, focus: false };
 }
 
 export default function App() {
@@ -78,12 +78,14 @@ export default function App() {
   }, [scrollReq]);
 
   useEffect(() => {
-    // On load the stop opens in the panel but the map stays on the whole map; a later link click flies there.
+    // On load the stop opens in the panel but the map stays on the whole map, unless the link asks to fly there.
+    // The flag comes off the address so a reload doesn't fly again.
     const go = (h: ReturnType<typeof readHash>, fly: boolean) => {
       if (h.node) {
         const id = h.node;
         setSelectedId(id);
-        if (fly) window.setTimeout(() => mapRef.current?.focusNode(id), 60);
+        if (h.focus) window.history.replaceState(null, "", `#/node/${encodeURIComponent(id)}`);
+        if (fly || h.focus) window.setTimeout(() => mapRef.current?.focusNode(id), 60);
       } else if (h.section) {
         document.getElementById(h.section)?.scrollIntoView({ block: "start" });
       }
