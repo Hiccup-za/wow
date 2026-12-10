@@ -996,6 +996,9 @@ a {
   border-bottom: 1px solid var(--rule);
   font-size: 15px;
 }
+.rot-steps li:last-child {
+  border-bottom: 0;
+}
 .rot-steps li::before {
   content: counter(rot);
   font-size: 13px;
