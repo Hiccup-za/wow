@@ -1029,6 +1029,9 @@ a {
   padding: 7px 6px;
   border-bottom: 1px solid var(--rule);
 }
+.road-list li:last-child {
+  border-bottom: 0;
+}
 .road-list li.sel {
   background: #1a1814;
 }
