@@ -175,47 +175,46 @@ body {
   margin-bottom: 4px;
 }
 
-/* A pairing with a guide: a living shader behind it, a spinning rainbow rim, and a link. */
+/* A pairing with a guide: a slow night sky in its theme's colours behind it, a moonlit rim, and a link.
+   The --fx-* colours come from the card's theme in src/cardShader.ts. */
 @property --spin {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
 
-@property --hue {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
 .combo.live {
-  --rainbow: #ff3d7f, #ffb13d, #f6ff5c, #3dffa8, #3dc8ff, #8b5cff, #ff3dd4, #ff3d7f;
   isolation: isolate;
-  border: 2px solid transparent;
+  border: 1.5px solid transparent;
   background:
-    linear-gradient(160deg, rgb(20 8 40 / 0.9), rgb(8 30 48 / 0.9)) padding-box,
-    conic-gradient(from var(--spin), var(--rainbow)) border-box;
-  box-shadow:
-    0 0 18px -4px rgb(255 61 212 / 0.45),
-    0 0 28px -8px rgb(61 200 255 / 0.5);
-  animation: combo-spin 4s linear infinite;
+    linear-gradient(var(--fx-deep), var(--fx-deep)) padding-box,
+    conic-gradient(
+        from var(--spin),
+        var(--fx-light),
+        var(--fx-b),
+        var(--fx-a),
+        var(--fx-mote),
+        var(--fx-light)
+      )
+      border-box;
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--fx-b) 70%, transparent);
+  animation: combo-spin 16s linear infinite;
   transition:
-    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3),
-    box-shadow 0.25s ease;
+    transform 0.6s ease,
+    box-shadow 0.6s ease;
 }
 
-/* Without WebGL, the inside is an animated gradient instead of the shader. */
+/* Without WebGL, the inside is a still version of the night sky. */
 .combo.live:not(.has-fx)::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(120% 90% at 20% 0%, rgb(255 61 212 / 0.55), transparent 60%),
-    radial-gradient(120% 90% at 100% 100%, rgb(61 200 255 / 0.55), transparent 60%),
-    linear-gradient(135deg, #2a0f5c, #0b3a52);
-  filter: hue-rotate(var(--hue));
-  animation: combo-hue 8s linear infinite;
+    radial-gradient(70% 80% at 85% 0%, color-mix(in srgb, var(--fx-light) 30%, transparent), transparent 70%),
+    radial-gradient(90% 50% at 30% 45%, color-mix(in srgb, var(--fx-a) 35%, transparent), transparent 70%),
+    radial-gradient(90% 50% at 60% 85%, color-mix(in srgb, var(--fx-b) 35%, transparent), transparent 70%),
+    linear-gradient(to top, var(--fx-deep), var(--fx-sky));
 }
 
 .combo-fx {
@@ -227,18 +226,13 @@ body {
   display: block;
 }
 
-/* Shade under the text so it reads on any colour, and a glint that sweeps across. */
+/* Shade under the text so it reads on any part of the sky. */
 .combo.live::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 48%, transparent 60%) no-repeat,
-    linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 75%);
-  background-size: 250% 100%, 100% 100%;
-  background-position: 200% 0, 0 0;
-  animation: combo-glint 3.6s ease-in-out infinite;
+  background: linear-gradient(to top, rgb(3 4 16 / 0.6), transparent 70%);
   pointer-events: none;
 }
 
@@ -250,8 +244,8 @@ body {
 }
 
 .combo.live .combo-new {
-  border-color: rgb(255 255 255 / 0.55);
-  background: rgb(0 0 0 / 0.45);
+  border-color: rgb(255 255 255 / 0.45);
+  background: rgb(0 0 0 / 0.4);
   color: #fff;
 }
 
@@ -263,57 +257,38 @@ body {
   height: 18px;
   padding: 3px;
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.4);
+  background: rgb(0 0 0 / 0.35);
   fill: none;
-  stroke: #fff;
+  stroke: var(--fx-light);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition:
-    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3),
-    background 0.25s ease;
+    transform 0.6s ease,
+    background 0.6s ease;
 }
 
 .combo.live:hover,
 .combo.live:focus-visible {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow:
-    0 10px 30px -6px rgb(255 61 212 / 0.6),
-    0 0 40px -6px rgb(61 200 255 / 0.65),
-    0 0 0 1px rgb(255 255 255 / 0.25);
-  animation-duration: 1.4s;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px -8px color-mix(in srgb, var(--fx-b) 85%, transparent);
   outline: none;
+}
+
+.combo.live:focus-visible {
+  outline: 2px solid var(--fx-light);
+  outline-offset: 3px;
 }
 
 .combo.live:hover .combo-go,
 .combo.live:focus-visible .combo-go {
-  transform: translate(2px, -2px) scale(1.12);
-  background: rgb(0 0 0 / 0.6);
-}
-
-.combo.live:active {
-  transform: translateY(-1px) scale(1.01);
+  transform: translate(1px, -1px);
+  background: rgb(0 0 0 / 0.5);
 }
 
 @keyframes combo-spin {
   to {
     --spin: 360deg;
-  }
-}
-
-@keyframes combo-hue {
-  to {
-    --hue: 360deg;
-  }
-}
-
-@keyframes combo-glint {
-  0%,
-  55% {
-    background-position: 200% 0, 0 0;
-  }
-  100% {
-    background-position: -100% 0, 0 0;
   }
 }
 
@@ -359,8 +334,7 @@ body {
     transition: none;
   }
   .combo.live:hover,
-  .combo.live:focus-visible,
-  .combo.live:active {
+  .combo.live:focus-visible {
     transform: none;
   }
 }

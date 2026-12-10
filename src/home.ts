@@ -42,7 +42,7 @@ function card(c: Combo): HTMLElement {
   const tile = c.guide
     ? h(
         "a.combo.live",
-        { href: c.guide.href, "aria-label": `${raceLabel(c.race)} ${cls.name}: ${c.guide.title}` },
+        { href: c.guide.href, "data-combo": c.key, "aria-label": `${raceLabel(c.race)} ${cls.name}: ${c.guide.title}` },
         h("span.combo-text", {}, badge, name),
         arrow(),
       )
