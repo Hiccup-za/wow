@@ -43,7 +43,7 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
 // Positions are in units of the drawing's height. uZoom packs more stars and motes into a tall
-// drawing so they stay small; uScroll shifts the whole sky for parallax.
+// drawing so they stay small; uScroll moves the sky up with the page as it scrolls down.
 const FRAG = `
 precision highp float;
 uniform vec2 uRes;
@@ -98,7 +98,7 @@ void main() {
   vec3 col = mix(uDeep, uSky, smoothstep(0.0, 1.1, uv.y));
 
   // Two aurora ribbons, bent by slow noise. Scrolling drifts them more slowly than the stars.
-  vec2 pa = p + vec2(0.0, uScroll * 0.6);
+  vec2 pa = p - vec2(0.0, uScroll * 0.6);
   float warp = fbm(pa * 1.3 + vec2(t, -0.5 * t)) - 0.5;
   float band = pa.y * 2.2 + warp * 2.0 + sin(pa.x * 1.8 + t * 2.0) * 0.2;
   float sheen = 0.65 + 0.35 * fbm(vec2(pa.x * 5.0 + t * 1.5, pa.y * 1.2));
@@ -114,7 +114,7 @@ void main() {
   col += uLight * halo * (0.28 + 0.12 * uHover);
 
   // Stars, dimmer where the aurora is bright.
-  vec2 ps = (p + vec2(0.0, uScroll)) * uZoom;
+  vec2 ps = (p - vec2(0.0, uScroll)) * uZoom;
   float stars = points(ps * 28.0, 0.12, 0.09, 1.1) + 0.6 * points(ps * 52.0 + 11.0, 0.1, 0.1, 0.8);
   col += uLight * stars * (1.0 - 0.6 * ribbonA) * 0.8;
 
