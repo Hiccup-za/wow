@@ -1,27 +1,22 @@
-import { NODE_BY_ID, SOURCES, type RouteNode } from "../data";
-import {
-  CONFIDENCE_TEXT,
-  isArea,
-  isChosen,
-  levelsOf,
-  levelText,
-  talentAt,
-  trainerAt,
-  typeLabel,
-  zonesAtLevel,
-  zoneForLevel,
-  type Choices,
-} from "../lib/route";
+import { DECISION_BY_ID, NODE_BY_ID, ROUTE_DECISION, SOURCES, TRACK_DECISION, type Decision, type DecisionId, type RouteNode } from "../data";
+import { isStepDone, lockedSteps, stageForNode, type Decided, type JourneyState, type Stage, type Step } from "../lib/journey";
+import { CONFIDENCE_TEXT, isArea, isChosen, levelsOf, levelText, talentAt, trainerAt, typeLabel, type Choices } from "../lib/route";
+
+export type ChooseFn = (key: DecisionId, value: string) => void;
 
 interface Props {
-  node: RouteNode;
+  selectedId: string;
   choices: Choices;
-  level: number;
-  done: boolean;
-  onToggleDone: () => void;
-  onSetLevel: (level: number) => void;
+  decided: Decided;
+  checked: ReadonlySet<string>;
+  journey: JourneyState;
+  onToggle: (id: string) => void;
+  onLeave: (stage: Stage) => void;
+  onChoose: ChooseFn;
   onOpen: (id: string) => void;
 }
+
+/* ---------- small pieces ---------- */
 
 function Section({ title, items, tone, mark, render }: { title: string; items?: string[]; tone: string; mark: string; render?: (s: string) => React.ReactNode }) {
   if (!items || items.length === 0) return null;
@@ -42,57 +37,262 @@ function Section({ title, items, tone, mark, render }: { title: string; items?: 
   );
 }
 
-/** Splits "/way Zone 12.3 45.6" out so it can be shown as a copyable code chip. */
+/** Splits "/way Zone 12.3 45.6" out so it can be copied with one tap. */
 function TravelLine({ text }: { text: string }) {
   const m = text.match(/\/way [^()]+?\d+(\.\d+)? \d+(\.\d+)?/);
   if (!m || m.index === undefined) return <>{text}</>;
-  const before = text.slice(0, m.index);
-  const after = text.slice(m.index + m[0].length);
   return (
     <>
-      {before}
-      <button
-        type="button"
-        className="way-chip"
-        title="Copy to clipboard"
-        onClick={() => void navigator.clipboard?.writeText(m[0]).catch(() => undefined)}
-      >
+      {text.slice(0, m.index)}
+      <button type="button" className="way-chip" title="Copy to clipboard" onClick={() => void navigator.clipboard?.writeText(m[0]).catch(() => undefined)}>
         {m[0]}
       </button>
-      {after}
+      {text.slice(m.index + m[0].length)}
     </>
   );
 }
 
-export function DetailPanel({ node: n, choices, level, done, onToggleDone, onSetLevel, onOpen }: Props) {
-  const levels = levelsOf(n);
-  const onRoad = isChosen(n.branch, choices);
-  const trackName = choices.track === "shadow" ? "Stay Shadow" : "Discipline, respec at 40";
+function Sources({ ids, confidence }: { ids: readonly string[]; confidence: RouteNode["confidence"] }) {
+  const unique = ids.filter((s, i, a) => a.indexOf(s) === i);
+  return (
+    <footer className="tip-foot">
+      <p className={`conf conf-${confidence}`}>{CONFIDENCE_TEXT[confidence]}.</p>
+      <p>
+        Sources:{" "}
+        {unique.map((id, i) => {
+          const s = SOURCES[id as keyof typeof SOURCES];
+          if (!s) return null;
+          return (
+            <span key={id}>
+              {i > 0 ? ", " : ""}
+              <a href={s.url} target="_blank" rel="noreferrer noopener" title={s.title}>
+                {s.publisher}: {s.title}
+              </a>
+            </span>
+          );
+        })}
+      </p>
+    </footer>
+  );
+}
 
-  // Talent point and trainer visits over this node's levels (not for dungeons: their ranges are too wide to be useful).
-  const showLevelLines = n.type !== "dungeon";
-  const talentLines = showLevelLines
-    ? levels.filter((L) => L >= 10).flatMap((L) => {
-        const t = talentAt(choices.track, L);
-        return t ? [`Level ${L}: ${t}`] : [];
-      })
-    : [];
-  const trainerLines = showLevelLines
-    ? levels.flatMap((L) => {
-        const t = trainerAt(L);
-        return t ? [`Level ${L}: ${t}`] : [];
-      })
-    : [];
+/** The two roads of a fork as buttons. Used in the checklist and on the signpost's own panel. */
+function Choice({ d, choices, decided, onChoose, onOpen, full }: { d: Decision; choices: Choices; decided: Decided; onChoose: ChooseFn; onOpen: (id: string) => void; full?: boolean }) {
+  const current = choices[d.key];
+  const made = decided[d.key];
+  return (
+    <div className={`choice ${full ? "full" : ""}`}>
+      <div className="choice-opts" role="radiogroup" aria-label={d.title}>
+        {d.options.map((o) => {
+          const on = made && o.value === current;
+          return (
+            <div key={o.value} className={`choice-opt ${on ? "on" : ""}`}>
+              <button type="button" role="radio" aria-checked={on} className="choice-btn" onClick={() => onChoose(d.key, o.value)}>
+                <span className="choice-label">{o.label}</span>
+                {o.value === d.recommended ? <span className="rec">Recommended</span> : null}
+                <span className="choice-hint">{o.hint}</span>
+                {full ? (
+                  <ul className="choice-points">
+                    {o.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                <span className="choice-cta">{on ? "✓ Your choice" : made ? "Switch to this" : "Choose this"}</span>
+              </button>
+              {full ? (
+                <button type="button" className="link-btn small" onClick={() => onOpen(o.firstNodeId)}>
+                  First stop: {NODE_BY_ID[o.firstNodeId]?.name}
+                </button>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      {!full ? (
+        <button type="button" className="link-btn small" onClick={() => onOpen(d.id)}>
+          Compare both roads
+        </button>
+      ) : null}
+    </div>
+  );
+}
 
-  // For dungeons, quests and milestones: which zones on your road are nearby at that level.
-  const at = n.position.atLevel ?? n.levels[0];
-  const nearby = !isArea(n) && n.type !== "talent" && n.type !== "disc-talent" ? zonesAtLevel(Math.floor(at), choices) : [];
+/* ---------- the checklist for one stop ---------- */
 
-  const status = done ? "Done" : zoneForLevel(level, choices).id === n.id ? "You're here" : level > n.levels[1] ? "Behind you" : null;
-  const uniqueSources = n.sources.filter((s, i, a) => a.indexOf(s) === i);
+const GROUPS: Record<string, string> = {
+  travel: "Getting there",
+  quest: "Quests to take",
+  level: "Levels, talents and training",
+  dungeon: "Optional dungeons",
+  leave: "Moving on",
+};
+const groupOf = (s: Step) =>
+  s.kind === "task" || (s.kind === "decision" && s.decision?.key === "track") ? "level" : s.kind === "decision" ? "leave" : s.kind;
+
+function StepLines({ lines }: { lines?: string[] }) {
+  if (!lines?.length) return null;
+  return (
+    <ul className="step-lines">
+      {lines.map((l) => (
+        <li key={l}>
+          <TravelLine text={l} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Checklist(props: Props & { stage: Stage }) {
+  const { stage, journey, checked, decided, choices, onToggle, onLeave, onChoose, onOpen } = props;
+  const locked = lockedSteps(stage, journey.current, decided);
+  const isCurrent = stage.index === journey.current;
+  const isPast = stage.index < journey.current;
+  const required = stage.steps.filter((s) => !s.optional && s.kind !== "leave");
+  const ticked = required.filter((s) => isStepDone(s, checked, decided)).length;
+  const nextId = isCurrent ? stage.steps.find((s) => !s.optional && !locked.has(s.id) && !isStepDone(s, checked, decided))?.id : undefined;
+  const prev = journey.stages[stage.index - 1];
+
+  const items: React.ReactNode[] = [];
+  let lastGroup = "";
+  for (const s of stage.steps) {
+    const g = groupOf(s);
+    if (g !== lastGroup) items.push(<li key={`g-${g}`} className="step-group">{GROUPS[g]}</li>);
+    lastGroup = g;
+    const isLocked = locked.has(s.id);
+    const doneHere = isStepDone(s, checked, decided);
+
+    if (s.kind === "decision" && s.decision) {
+      items.push(
+        <li key={s.id} className={`step decision ${doneHere ? "done" : ""} ${s.id === nextId ? "next" : ""}`}>
+          <div className="step-title">
+            {s.decision.title} at {s.decision.level}
+            {s.id === nextId ? <span className="next-tag">Next</span> : null}
+          </div>
+          <p className="step-note">{s.decision.question}</p>
+          {stage.index <= journey.current ? <Choice d={s.decision} choices={choices} decided={decided} onChoose={onChoose} onOpen={onOpen} /> : null}
+        </li>,
+      );
+    } else if (s.kind === "leave") {
+      items.push(
+        <li key={s.id} className="step leave">
+          <StepLines lines={s.lines} />
+          {isPast ? (
+            <p className="left-note">
+              <span className="ok">✓ Moved on.</span>{" "}
+              <button type="button" className="link-btn small" onClick={() => onToggle(s.id)}>
+                Reopen this stop
+              </button>
+            </p>
+          ) : (
+            <button type="button" className="move-on" disabled={isLocked || !isCurrent} onClick={() => onLeave(stage)}>
+              {s.title} <span aria-hidden="true">›</span>
+            </button>
+          )}
+          {isCurrent && isLocked ? <p className="soft-note">Make the choice above first.</p> : null}
+          {isCurrent && !isLocked && ticked < required.length ? (
+            <p className="soft-note">
+              {required.length - ticked} {required.length - ticked === 1 ? "step" : "steps"} not ticked yet. You can still move on.
+            </p>
+          ) : null}
+        </li>,
+      );
+    } else {
+      items.push(
+        <li key={s.id} className={`step ${s.kind} ${doneHere ? "done" : ""} ${isLocked ? "locked" : ""} ${s.id === nextId ? "next" : ""}`}>
+          <label>
+            <input type="checkbox" checked={doneHere} disabled={isLocked} onChange={() => onToggle(s.id)} />
+            <span className="step-title">
+              {s.title}
+              {s.id === nextId ? <span className="next-tag">Next</span> : null}
+            </span>
+          </label>
+          <StepLines lines={s.lines} />
+          {s.nodeId && (s.kind === "task" || s.kind === "dungeon") ? (
+            <button type="button" className="link-btn small step-more" onClick={() => onOpen(s.nodeId!)}>
+              Details
+            </button>
+          ) : null}
+        </li>,
+      );
+    }
+  }
 
   return (
-    <article className="tooltip" aria-live="polite">
+    <section className={`checklist ${isCurrent ? "current" : isPast ? "past" : "future"}`} aria-label={`Steps for ${stage.node.name}`}>
+      <div className="checklist-head">
+        <h3>{isCurrent ? "Your steps here" : isPast ? "Done here" : "Coming up"}</h3>
+        <span className="count">
+          {ticked} of {required.length} ticked
+        </span>
+      </div>
+      {!isCurrent && !isPast && prev ? <p className="soft-note">Unlocks when you move on from {prev.node.name}.</p> : null}
+      <ol className="steps">{items}</ol>
+    </section>
+  );
+}
+
+/* ---------- panels ---------- */
+
+function DecisionPanel(props: Props & { d: Decision }) {
+  const { d, choices, decided, onChoose, onOpen } = props;
+  const made = decided[d.key];
+  return (
+    <>
+      <header>
+        <h2 className="tip-title">{d.title}</h2>
+        <p className="tip-meta">
+          <span>Decision</span>
+          <span aria-hidden="true">·</span>
+          <span>Level {d.level}</span>
+          {made ? <span className="ok">Chosen</span> : <span className="here">Not chosen yet</span>}
+        </p>
+      </header>
+      <p className="tip-summary">{d.question}</p>
+      <Choice d={d} choices={choices} decided={decided} onChoose={onChoose} onOpen={onOpen} full />
+      <p className="soft-note">You can change your mind later. The map, your checklist and your road all follow the choice.</p>
+      <Sources ids={d.sources} confidence={d.confidence} />
+    </>
+  );
+}
+
+const decisionFor = (n: RouteNode): Decision | null =>
+  n.branch === "east" || n.branch === "kal" ? ROUTE_DECISION : n.branch === "shadow" || n.branch === "disc" ? TRACK_DECISION : null;
+
+function NodePanel(props: Props & { n: RouteNode }) {
+  const { n, choices, decided, checked, journey, onToggle, onChoose, onOpen } = props;
+  const onRoad = isChosen(n.branch, choices);
+  const stage = onRoad ? stageForNode(journey.stages, n) : null;
+  const ownStage = stage && stage.node.id === n.id ? stage : null;
+  const done = journey.doneNodes.has(n.id);
+  const here = ownStage && ownStage.index === journey.current;
+  const status = done ? "Done" : here ? "You're here" : null;
+  const trackName = choices.track === "shadow" ? "Stay Shadow" : "Discipline, respec at 40";
+  const d = decisionFor(n);
+  const option = d?.options.find((o) => o.value === n.branch);
+
+  // Off the checklist (talents, or roads you didn't take), show the level-by-level plan read-only.
+  const showLevelLines = !ownStage && n.type !== "dungeon" && n.type !== "class-quest" && n.type !== "milestone";
+  const talentLines = showLevelLines
+    ? levelsOf(n)
+        .filter((L) => L >= 10)
+        .flatMap((L) => {
+          const t = talentAt(choices.track, L);
+          return t ? [`${onRoad && checked.has(`lvl:${L}`) ? "✓ " : ""}Level ${L}: ${t}`] : [];
+        })
+    : [];
+  const trainerLines =
+    showLevelLines && isArea(n)
+      ? levelsOf(n).flatMap((L) => {
+          const t = trainerAt(L);
+          return t ? [`Level ${L}: ${t}`] : [];
+        })
+      : [];
+  const taskStep = stage?.steps.find((s) => s.nodeId === n.id && (s.kind === "task" || s.kind === "dungeon"));
+  const ahead = stage ? stage.index > journey.current : false;
+
+  return (
+    <>
       <header>
         <h2 className="tip-title">
           {n.name}
@@ -104,73 +304,105 @@ export function DetailPanel({ node: n, choices, level, done, onToggleDone, onSet
           <span aria-hidden="true">·</span>
           <span>{levelText(n)}</span>
           {status ? <span className={done ? "ok" : "here"}>{status}</span> : null}
-          {!onRoad ? <span className="off">Not on your chosen road</span> : null}
         </p>
       </header>
 
       <p className="tip-summary">{n.summary}</p>
 
-      <div className="tip-actions">
-        <label className="tick">
-          <input type="checkbox" checked={done} onChange={onToggleDone} />
-          <span>Done</span>
-        </label>
-        {isArea(n) && n.type !== "cap" && level !== n.levels[0] ? (
-          <button type="button" className="stone-btn small" onClick={() => onSetLevel(n.levels[0])}>
-            I'm here: set level {n.levels[0]}
-          </button>
-        ) : null}
-      </div>
+      {!onRoad && d && option ? (
+        <div className="offroad">
+          <p>
+            Not on your road. This stop is on <strong>{option.label}</strong>
+            {decided[d.key] ? "." : ", and you haven't chosen yet."}
+          </p>
+          <div className="offroad-actions">
+            <button type="button" className="stone-btn small" onClick={() => onChoose(d.key, option.value)}>
+              Take this road instead
+            </button>
+            <button type="button" className="link-btn small" onClick={() => onOpen(d.id)}>
+              Compare both
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {stage && !ownStage ? (
+        <div className="during">
+          {taskStep ? (
+            <label className={`tick ${ahead ? "locked" : ""}`}>
+              <input type="checkbox" checked={checked.has(taskStep.id)} disabled={ahead} onChange={() => onToggle(taskStep.id)} />
+              <span>{n.type === "dungeon" ? "Done (optional)" : "Done"}</span>
+            </label>
+          ) : null}
+          <span>
+            {n.type === "talent" || n.type === "disc-talent" || n.type === "keystone" ? "Points spent during " : "Happens during "}
+            <button type="button" className="link-btn" onClick={() => onOpen(stage.node.id)}>
+              {stage.node.name}
+            </button>
+            {stage.index === journey.current ? ", where you are now" : ""}.
+          </span>
+        </div>
+      ) : null}
+
+      {ownStage ? <Checklist {...props} stage={ownStage} /> : null}
 
       <div className="tip-body">
-        <Section title="Getting there" items={n.details.travel} tone="parch" mark="›" render={(t) => <TravelLine text={t} />} />
+        {!ownStage ? <Section title="Getting there" items={n.details.travel} tone="parch" mark="›" render={(t) => <TravelLine text={t} />} /> : null}
         <Section title={n.type === "dungeon" ? "On the route" : "Quest hubs"} items={n.details.hubs} tone="parch" mark="•" />
-        <Section title="Quests to take" items={n.details.takeQuests} tone="white" mark="!" />
+        {!ownStage ? <Section title="Quests to take" items={n.details.takeQuests} tone="white" mark="!" /> : null}
         <Section title="Quests to skip" items={n.details.skipQuests} tone="red" mark="✕" />
         <Section title="Items and rewards" items={n.details.items} tone="green" mark="◇" />
         <Section title="Dungeons nearby" items={n.details.dungeons} tone="coral" mark="◈" />
         <Section title={`Talent points · ${trackName}`} items={talentLines} tone="green" mark="◆" />
         <Section title="At the trainer" items={trainerLines} tone="white" mark="✦" />
-        {nearby.length > 0 ? (
-          <section className="tip-section">
-            <h3>Nearby on your road</h3>
-            <ul className="tip-list parch">
-              {nearby.map((z) => (
-                <li key={z.id}>
-                  <span className="mark" aria-hidden="true">
-                    ›
-                  </span>
-                  <button type="button" className="link-btn" onClick={() => onOpen(z.id)}>
-                    {z.name}, {z.levels[0]}–{z.levels[1]}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
         <Section title="Notes" items={n.details.notes} tone="parch" mark="›" />
       </div>
 
-      <footer className="tip-foot">
-        <p className={`conf conf-${n.confidence}`}>{CONFIDENCE_TEXT[n.confidence]}.</p>
-        <p>
-          Sources:{" "}
-          {uniqueSources.map((id, i) => {
-            const s = SOURCES[id as keyof typeof SOURCES];
-            if (!s) return null;
-            return (
-              <span key={id}>
-                {i > 0 ? ", " : ""}
-                <a href={s.url} target="_blank" rel="noreferrer noopener" title={s.title}>
-                  {s.publisher}: {s.title}
-                </a>
-              </span>
-            );
-          })}
-        </p>
-      </footer>
-    </article>
+      <Sources ids={n.sources} confidence={n.confidence} />
+    </>
   );
 }
 
-export const firstSelectable = (id: string | null | undefined): string | null => (id && NODE_BY_ID[id] ? id : null);
+/** Where you are on the whole journey, always at the top of the panel. */
+function JourneyBar({ journey, selectedId, onOpen }: { journey: JourneyState; selectedId: string; onOpen: (id: string) => void }) {
+  const { stages, current, finished, level } = journey;
+  const stop = stages[current];
+  const pct = ((level - 1) / 59) * 100;
+  return (
+    <div className="journey-bar">
+      <div className="jb-row">
+        <span className="jb-level">Level {level}</span>
+        <span className="jb-where">
+          {finished ? (
+            "Level 60. The road is done."
+          ) : (
+            <>
+              Stop {current + 1} of {stages.length}: <strong>{stop.node.name}</strong>
+            </>
+          )}
+        </span>
+        {!finished && selectedId !== stop.node.id ? (
+          <button type="button" className="link-btn small" onClick={() => onOpen(stop.node.id)}>
+            Back to your stop
+          </button>
+        ) : null}
+      </div>
+      <div className="jb-bar" role="progressbar" aria-label="Level progress" aria-valuemin={1} aria-valuemax={60} aria-valuenow={level}>
+        <div style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function DetailPanel(props: Props) {
+  const d = DECISION_BY_ID[props.selectedId];
+  const n = NODE_BY_ID[props.selectedId];
+  return (
+    <div className="panel">
+      <JourneyBar journey={props.journey} selectedId={props.selectedId} onOpen={props.onOpen} />
+      <article className="tooltip" aria-live="polite">
+        {d ? <DecisionPanel {...props} d={d} /> : n ? <NodePanel {...props} n={n} /> : null}
+      </article>
+    </div>
+  );
+}

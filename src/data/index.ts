@@ -11,6 +11,8 @@ export { SOURCES } from "./sources";
 export type { SourceId } from "./sources";
 export { SHADOW_PLAN, DISC_PLAN } from "./talentPlan";
 export { TRAINER_SPELLS, SWP_RANK_LEVELS } from "./trainer";
+export { DECISIONS, DECISION_BY_ID, ROUTE_DECISION, TRACK_DECISION } from "./decisions";
+export type { Decision, DecisionId, DecisionOption } from "./decisions";
 
 export const NODES: RouteNode[] = [
   ...routeNodes,

@@ -1,63 +1,5 @@
-import { useId } from "react";
 import type { NodeType, RouteNode } from "../data";
-import { C, NodeGlyph } from "./NodeGlyph";
-
-interface Option<T extends string> {
-  value: T;
-  label: string;
-  hint?: string;
-}
-
-/** A two-or-more-way toggle, styled as a stone and gilt switch. Keyboard: arrow keys move between options. */
-export function Switch<T extends string>(props: {
-  label: string;
-  options: Option<T>[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  const id = useId();
-  const { label, options, value, onChange } = props;
-  const move = (dir: number) => {
-    const i = options.findIndex((o) => o.value === value);
-    onChange(options[(i + dir + options.length) % options.length].value);
-  };
-  return (
-    <div className="switch">
-      <div className="switch-label" id={id}>
-        {label}
-      </div>
-      <div
-        className="switch-track"
-        role="radiogroup"
-        aria-labelledby={id}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-            e.preventDefault();
-            move(1);
-          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-            e.preventDefault();
-            move(-1);
-          }
-        }}
-      >
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={o.value === value}
-            tabIndex={o.value === value ? 0 : -1}
-            className={o.value === value ? "on" : ""}
-            onClick={() => onChange(o.value)}
-          >
-            <span className="opt-label">{o.label}</span>
-            {o.hint ? <span className="opt-hint">{o.hint}</span> : null}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { C, NodeGlyph, SignpostGlyph } from "./NodeGlyph";
 
 const LEGEND: { type: NodeType; label: string; rank?: string }[] = [
   { type: "zone", label: "Zone on the route" },
@@ -93,6 +35,14 @@ export function Legend() {
           {l.label}
         </li>
       ))}
+      <li>
+        <span className="swatch-well">
+          <svg width={34} height={34} viewBox="-20 -20 40 40" aria-hidden="true" className="swatch">
+            <SignpostGlyph />
+          </svg>
+        </span>
+        Decision: click to choose
+      </li>
       <li>
         <svg width={46} height={16} aria-hidden="true">
           <line x1={2} y1={4} x2={44} y2={4} stroke={C.gold} strokeWidth={4} strokeLinecap="round" />

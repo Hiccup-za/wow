@@ -153,6 +153,26 @@ export function NodeGlyph({ node: n, done = false, dim = false, selected = false
   );
 }
 
+/** A fork in the road: a gilt diamond with a forked arrow. Pulses until you choose. */
+export function SignpostGlyph({ decided = false, selected = false, tone = "gold" }: { decided?: boolean; selected?: boolean; tone?: "gold" | "shadow" }) {
+  const col = tone === "shadow" ? C.shadow : C.quest;
+  return (
+    <g>
+      {selected ? <circle r={27} fill="none" stroke={C.white} strokeWidth={2} strokeDasharray="5 4" className="sel-ring" /> : null}
+      {!decided ? <circle r={20} fill="none" stroke={col} strokeWidth={2} className="choose-pulse" /> : null}
+      <rect x={-13} y={-13} width={26} height={26} transform="rotate(45)" rx={3} fill={decided ? "#2a2110" : C.ink} stroke={col} strokeWidth={2.5} />
+      <path d="M0 9 V1 M0 1 L-6 -6 M0 1 L6 -6" fill="none" stroke={C.parch} strokeWidth={2} strokeLinecap="round" />
+      <path d="M-8.5 -3.5 L-6.5 -7 L-3 -6.5 M8.5 -3.5 L6.5 -7 L3 -6.5" fill="none" stroke={C.parch} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+      {decided ? (
+        <g transform="translate(12,-12)">
+          <circle r={6.5} fill="#0b1a0b" stroke={C.tipGreen} strokeWidth={1.5} />
+          <path d="M-3 0 L-1 2.5 L3.2 -2.5" fill="none" stroke={C.tipGreen} strokeWidth={1.8} strokeLinecap="round" />
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
 /** Shared gradients the glyphs reference. Render once inside the map's <defs>. */
 export function GlyphDefs() {
   return (

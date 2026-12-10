@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
-import { NODE_BY_ID, NODES, type Branch, type EdgeKind, type RouteNode } from "../data";
-import { edgePath, MAP_BOUNDS, NODE_S, NODE_XY, sOfLevel, spiralXY, STARS, TRACK_PATH } from "../lib/layout";
+import { DECISIONS, NODE_BY_ID, NODES, type Branch, type EdgeKind, type RouteNode } from "../data";
+import { DECISION_XY, decisionTether, edgePath, MAP_BOUNDS, NODE_S, NODE_XY, sOfLevel, spiralXY, STARS, TRACK_PATH } from "../lib/layout";
+import { nameOf, type Decided } from "../lib/journey";
 import { isArea, isChosen, type Choices } from "../lib/route";
-import { C, glyphRadius, NodeGlyph } from "./NodeGlyph";
+import { C, glyphRadius, NodeGlyph, SignpostGlyph } from "./NodeGlyph";
 
 interface View {
   x: number;
@@ -19,6 +20,7 @@ export interface MapHandle {
 interface Props {
   choices: Choices;
   level: number;
+  decided: Decided;
   done: ReadonlySet<string>;
   selectedId: string;
   onSelect: (id: string) => void;
@@ -75,7 +77,7 @@ const LEVEL_TICKS = [15, 20, 25, 30, 35, 40, 45, 50, 55].map((L) => {
 });
 
 /** Static background: stars, the centre seal, the stone road. Never re-renders. */
-const Backdrop = memo(function Backdrop({ name }: { name: string }) {
+const Backdrop = memo(function Backdrop() {
   return (
     <g>
       {STARS.map(([x, y, r], i) => (
@@ -84,12 +86,6 @@ const Backdrop = memo(function Backdrop({ name }: { name: string }) {
       <circle r={120} fill="none" stroke={C.goldDim} strokeWidth={1} opacity={0.35} />
       <circle r={96} fill="none" stroke={C.goldDim} strokeWidth={0.6} opacity={0.3} strokeDasharray="2 6" />
       <path d="M16 -46 A48 48 0 1 0 16 46 A36 36 0 1 1 16 -46 Z" fill={C.gold} opacity={0.22} />
-      <text y={-4} textAnchor="middle" fontSize={15} letterSpacing="2" fill={C.parch} opacity={0.85} className="map-seal">
-        {(name || "Path to 60").toUpperCase()}
-      </text>
-      <text y={14} textAnchor="middle" fontSize={9.5} letterSpacing="1.5" fill={C.parchDim} opacity={0.8} className="map-seal">
-        NIGHT ELF PRIEST · 1 TO 60
-      </text>
       <path d={TRACK_PATH} fill="none" stroke="#3b3122" strokeWidth={10} strokeLinecap="round" opacity={0.55} />
       {LEVEL_TICKS.map(({ L, x, y }) => (
         <text key={L} x={x} y={y + 3} textAnchor="middle" fontSize={9} fill={C.parchDim} opacity={0.7}>
@@ -194,6 +190,39 @@ const Nodes = memo(function Nodes(props: {
   );
 });
 
+/** The two forks, drawn as signposts you click to choose. */
+const Signposts = memo(function Signposts(props: { choices: Choices; decided: Decided; selectedId: string }) {
+  const { choices, decided, selectedId } = props;
+  return (
+    <g>
+      {DECISIONS.map((d) => {
+        const [x, y] = DECISION_XY[d.id];
+        const made = decided[d.key];
+        const pick = d.options.find((o) => o.value === choices[d.key]);
+        return (
+          <g key={d.id}>
+            <path d={decisionTether(d.id, d.forkNodeId)} stroke={d.key === "track" ? C.shadow : C.quest} strokeWidth={1.4} strokeDasharray="2 4" opacity={0.7} fill="none" />
+            <g
+              data-node={d.id}
+              transform={`translate(${x.toFixed(1)},${y.toFixed(1)})`}
+              className="map-node signpost"
+              role="button"
+              tabIndex={-1}
+              aria-label={`${d.title} at level ${d.level}`}
+            >
+              <circle r={28} fill="transparent" />
+              <SignpostGlyph decided={made} selected={d.id === selectedId} tone={d.key === "track" ? "shadow" : "gold"} />
+              <text y={24} textAnchor="middle" dominantBaseline="hanging" className="map-label map-label-major" fill={made ? C.parch : C.quest} stroke={C.ink} paintOrder="stroke">
+                {made && pick ? pick.label : d.label}
+              </text>
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+});
+
 function HereMarker({ level }: { level: number }) {
   const [x, y] = herePoint(level);
   return (
@@ -210,7 +239,7 @@ function HereMarker({ level }: { level: number }) {
   );
 }
 
-export function MapView({ choices, level, done, selectedId, onSelect, handle, name }: Props & { name: string }) {
+export function MapView({ choices, decided, level, done, selectedId, onSelect, handle }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const gRef = useRef<SVGGElement>(null);
@@ -291,7 +320,7 @@ export function MapView({ choices, level, done, selectedId, onSelect, handle, na
     handle,
     () => ({
       focusNode: (id) => {
-        const p = NODE_XY[id];
+        const p = NODE_XY[id] ?? DECISION_XY[id];
         if (p) animateTo(centreOn(p, Math.max(view.current?.k ?? 1, 0.85)));
       },
       focusHere: () => animateTo(centreOn(herePoint(levelRef.current), Math.max(view.current?.k ?? 1, 0.95))),
@@ -449,7 +478,7 @@ export function MapView({ choices, level, done, selectedId, onSelect, handle, na
     animateTo({ k: k2, x: w / 2 - (w / 2 - v.x) * q, y: h / 2 - (h / 2 - v.y) * q });
   };
 
-  const selectedName = useMemo(() => NODE_BY_ID[selectedId]?.name ?? "", [selectedId]);
+  const selectedName = useMemo(() => nameOf(selectedId), [selectedId]);
 
   return (
     <div ref={wrapRef} className="map-frame">
@@ -475,9 +504,10 @@ export function MapView({ choices, level, done, selectedId, onSelect, handle, na
         </defs>
         <rect width="100%" height="100%" fill="url(#map-bg)" />
         <g ref={gRef}>
-          <Backdrop name={name} />
+          <Backdrop />
           <Edges choices={choices} done={done} />
           <Nodes choices={choices} done={done} selectedId={selectedId} tier={tier} />
+          <Signposts choices={choices} decided={decided} selectedId={selectedId} />
           <HereMarker level={level} />
         </g>
       </svg>

@@ -1,7 +1,7 @@
 // Places every node on an Archimedean spiral that winds outward from the centre:
 // level 1 at the top, level 60 on the outer ring. Lanes push nodes inside or
 // outside the main road (talent tracks inside, dungeons outside).
-import { MAIN_ROAD, NODES, type Edge, type RouteNode } from "../data";
+import { DECISIONS, MAIN_ROAD, NODES, type Edge, type RouteNode } from "../data";
 
 const A = 200; // starting radius
 const B = 75; // radius gained per radian
@@ -75,6 +75,18 @@ export const NODE_S: Record<string, number> = Object.fromEntries(NODES.map((n) =
 export const NODE_XY: Record<string, [number, number]> = Object.fromEntries(
   NODES.map((n) => [n.id, spiralXY(NODE_S[n.id], n.position.lane)]),
 );
+
+/** Signposts for the two forks. */
+export const DECISION_XY: Record<string, [number, number]> = Object.fromEntries(
+  DECISIONS.map((d) => [d.id, spiralXY(sOfLevel(d.position.atLevel ?? d.level), d.position.lane)]),
+);
+
+/** A short dashed line from a signpost to the node the road forks at. */
+export function decisionTether(id: string, forkNodeId: string): string {
+  const [x1, y1] = DECISION_XY[id];
+  const [x2, y2] = NODE_XY[forkNodeId];
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
 
 /** SVG path for an edge, following the spiral and easing between lanes. */
 export function edgePath(from: RouteNode, edge: Edge, to: RouteNode | undefined): string {

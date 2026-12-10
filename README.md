@@ -1,20 +1,27 @@
 # Path to 60
 
 An interactive levelling map for a **WoW: Forever** Alliance Night Elf Priest, from Teldrassil to level 60.
-It's a constellation map in the spirit of a passive-skill tree, dressed as a World of Warcraft talent pane: dark stone, gilt nodes,
-a glowing gold road for the chosen route and tooltip-style detail panels. Everything is drawn in SVG and CSS. No Blizzard art.
+A spiral node map in the spirit of a passive-skill tree, with a glowing gold road for your route and WoW-style tooltip panels.
+Everything is drawn in SVG and CSS. No Blizzard art.
 
 ## What it does
 
 - Spiral node map from level 1 to 60 with smooth pan, wheel, trackpad and pinch zoom, +/- buttons, **You are here** and **Whole map**.
   Keyboard works too: arrows pan, `+`/`-` zoom, `0` whole map, `h` you are here.
-- Two switches relight the map:
-  - **Route at 17–23**: East (Loch Modan, Redridge, Westfall) or Stay on Kalimdor (Darkshore, Ashenvale, Stonetalon). Both rejoin at the Wetlands.
-  - **Talents from 17**: Stay Shadow (Shadowform at 42) or Discipline, respec to Shadow at 40.
-- Click any node for its level range, how to get there (with `/way` coordinates you can copy), quest hubs, quests to take and skip,
-  items, dungeons, the talent point per level for the chosen build, trainer spells, notes, and a confidence line with linked sources.
-- Progress (level, ticked stops, switches, character name) is saved in `localStorage`. No accounts, no analytics.
-- **Your road** tab: a plain ordered list for phones. **Sources** tab: every link, and which stops cite it.
+- **Choices live on the map.** Two diamond signposts mark the forks at 17. Tap one to compare both roads and choose:
+  - **Choose your road**: East (Loch Modan, Redridge, Westfall) or Stay on Kalimdor (Darkshore, Ashenvale, Stonetalon). Both rejoin at the Wetlands.
+  - **Choose your talents**: Stay Shadow (Shadowform at 42) or Discipline, respec to Shadow at 40.
+
+  Tapping a stop on the road you didn't take offers **Take this road instead**. The map, the checklist and the road list all follow.
+- **A guided journey.** Each stop on your road is broken into steps you tick by hand: getting there, quests to take, each level
+  (with that level's talent point and trainer spells), class quests, milestones and optional dungeons. The next step is flagged.
+  Both choices come up as steps in Darkshore, and anything after an unmade choice stays locked. **Move on** finishes a stop,
+  opens the next one and flies the map there. Stops ahead of you are read-only until you reach them.
+- Click any node for its level range, `/way` coordinates you can copy, quest hubs, quests to skip, items, dungeons, notes, and a
+  confidence line with linked sources.
+- Progress (ticked steps, choices, character name) is saved in `localStorage`. **Already levelling?** jumps you to any level.
+  No accounts, no analytics.
+- Below the map: **Your road, in order** (a plain list for phones) and **Sources** (every link, and which stops cite it).
 
 ## Data
 
@@ -29,6 +36,7 @@ All route data lives in `src/data`, separate from the UI:
 | `nodes/talents-shadow.ts`, `nodes/talents-disc.ts` | The two talent tracks |
 | `talentPlan.ts` | Talent point per level for each build |
 | `trainer.ts` | New trainer spells by level |
+| `decisions.ts` | The two forks: options, wording and signpost positions |
 | `sources.ts` | Every cited link |
 | `types.ts` | The `RouteNode` type and friends |
 

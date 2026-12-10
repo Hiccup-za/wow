@@ -1,111 +1,62 @@
-import { NODES, SOURCES, type RouteNode } from "../data";
-import { CONFIDENCE_TEXT, isArea, levelShort, roadInOrder, talentAt, zoneForLevel, type Choices } from "../lib/route";
-import { clampLevel, type Progress } from "../lib/progress";
+import { useState } from "react";
+import { DECISIONS, NODES, ROUTE_DECISION, SOURCES, type Decision, type RouteNode } from "../data";
+import type { Decided, JourneyState } from "../lib/journey";
+import { CONFIDENCE_TEXT, isArea, levelShort, roadInOrder, talentAt, type Choices } from "../lib/route";
+import { clampLevel } from "../lib/progress";
 import { GlyphSwatch } from "./Controls";
+import { SignpostGlyph } from "./NodeGlyph";
 
-export function ProgressBar(props: {
-  progress: Progress;
-  onLevel: (l: number) => void;
-  onName: (n: string) => void;
-  onTickBehind: () => void;
-  onReset: () => void;
-  ticked: number;
-  total: number;
-}) {
-  const { progress, onLevel, onName, onTickBehind, onReset, ticked, total } = props;
-  const pct = ((progress.level - 1) / 59) * 100;
-  return (
-    <div className="progress">
-      <div className="level-box">
-        <label htmlFor="level" className="switch-label">
-          Your level
-        </label>
-        <div className="stepper">
-          <button type="button" className="stone-btn icon" aria-label="Level down" onClick={() => onLevel(clampLevel(progress.level - 1))}>
-            −
-          </button>
-          <input
-            id="level"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={60}
-            value={progress.level}
-            onChange={(e) => onLevel(clampLevel(Number(e.target.value)))}
-          />
-          <button type="button" className="stone-btn icon" aria-label="Level up" onClick={() => onLevel(clampLevel(progress.level + 1))}>
-            +
-          </button>
-        </div>
-      </div>
-      <div className="xp">
-        <div className="xp-bar" role="progressbar" aria-valuemin={1} aria-valuemax={60} aria-valuenow={progress.level} aria-label="Level progress">
-          <div className="xp-fill" style={{ width: `${pct}%` }} />
-          {[10, 20, 30, 40, 50].map((L) => (
-            <span key={L} className="xp-tick" style={{ left: `${((L - 1) / 59) * 100}%` }} />
-          ))}
-        </div>
-        <div className="xp-text">
-          <span>
-            Level {progress.level} of 60 · {ticked} of {total} stops ticked
-          </span>
-          <span className="xp-actions">
-            <button type="button" className="link-btn" onClick={onTickBehind}>
-              Tick everything below {progress.level}
-            </button>
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => {
-                if (window.confirm("Clear your level, ticks and name on this device?")) onReset();
-              }}
-            >
-              Reset
-            </button>
-          </span>
-        </div>
-      </div>
-      <div className="name-box">
-        <label htmlFor="cname" className="switch-label">
-          Character
-        </label>
-        <input id="cname" type="text" maxLength={24} value={progress.characterName} onChange={(e) => onName(e.target.value)} placeholder="Name" />
-      </div>
-    </div>
-  );
-}
+type Row = { kind: "node"; n: RouteNode } | { kind: "decision"; d: Decision };
 
-export function RoadList(props: {
-  choices: Choices;
-  level: number;
-  done: ReadonlySet<string>;
-  selectedId: string;
-  onToggle: (id: string) => void;
-  onOpen: (id: string) => void;
-}) {
-  const { choices, level, done, selectedId, onToggle, onOpen } = props;
-  const road = roadInOrder(choices);
-  const hereId = zoneForLevel(level, choices).id;
-  const dungeonsFor = (n: RouteNode) =>
-    (n.details.dungeons ?? []).map((d) => d.replace(/\s\d.*$/, "").replace(/:.*$/, "")).join(", ");
+const dungeonsFor = (n: RouteNode) => (n.details.dungeons ?? []).map((d) => d.replace(/\s\d.*$/, "").replace(/:.*$/, "")).join(", ");
+
+/** "Your road, in order": the plain list, for phones and for a quick read. */
+export function RoadList(props: { choices: Choices; decided: Decided; journey: JourneyState; selectedId: string; onOpen: (id: string) => void }) {
+  const { choices, decided, journey, selectedId, onOpen } = props;
+  const rows: Row[] = [];
+  for (const n of roadInOrder(choices)) {
+    rows.push({ kind: "node", n });
+    // Both forks come at 17, at the end of Darkshore.
+    if (n.id === ROUTE_DECISION.forkNodeId) for (const d of DECISIONS) rows.push({ kind: "decision", d });
+  }
+  const hereId = journey.finished ? "cap60" : journey.stages[journey.current]?.node.id;
   return (
-    <section className="road">
+    <section className="road" id="road">
       <h2 className="section-title">Your road, in order</h2>
-      <p className="section-lede">
-        Follows the two switches. Tick stops as you finish them; tap a name to open it on the map.
-      </p>
+      <p className="section-lede">Follows your choices. Tap a stop to open it on the map with its steps.</p>
       <ol className="road-list">
-        {road.map((n) => {
+        {rows.map((r) => {
+          if (r.kind === "decision") {
+            const { d } = r;
+            const pick = d.options.find((o) => o.value === choices[d.key]);
+            return (
+              <li key={d.id} className={["decision", decided[d.key] ? "done" : "", d.id === selectedId ? "sel" : ""].join(" ")}>
+                <span className="road-lv">{d.level}</span>
+                <span className="road-glyph">
+                  <svg width={26} height={26} viewBox="-20 -20 40 40" aria-hidden="true">
+                    <SignpostGlyph decided={decided[d.key]} tone={d.key === "track" ? "shadow" : "gold"} />
+                  </svg>
+                </span>
+                <span className="road-main">
+                  <button type="button" className="road-name" onClick={() => onOpen(d.id)}>
+                    {d.title}
+                  </button>
+                  <span className="road-sub">{decided[d.key] ? `Chosen: ${pick?.label}` : `Not chosen yet. Showing the recommended ${pick?.label}.`}</span>
+                </span>
+              </li>
+            );
+          }
+          const { n } = r;
+          const done = journey.doneNodes.has(n.id);
           const here = n.id === hereId;
           const talents = isArea(n)
             ? Array.from(new Set(Array.from({ length: n.levels[1] - n.levels[0] + 1 }, (_, i) => talentAt(choices.track, n.levels[0] + i)?.replace(/ \d+\/\d+$/, "")).filter(Boolean)))
             : [];
           return (
-            <li key={n.id} className={[here ? "here" : "", done.has(n.id) ? "done" : "", n.id === selectedId ? "sel" : ""].join(" ")}>
-              <input type="checkbox" aria-label={`Done: ${n.name}`} checked={done.has(n.id)} onChange={() => onToggle(n.id)} />
+            <li key={n.id} className={[here ? "here" : "", done ? "done" : "", n.id === selectedId ? "sel" : ""].join(" ")}>
               <span className="road-lv">{levelShort(n)}</span>
               <span className="road-glyph">
-                <GlyphSwatch type={n.type} size={26} done={done.has(n.id)} />
+                <GlyphSwatch type={n.type} size={26} done={done} />
               </span>
               <span className="road-main">
                 <button type="button" className="road-name" onClick={() => onOpen(n.id)}>
@@ -124,12 +75,54 @@ export function RoadList(props: {
   );
 }
 
-export function SourcesPage({ onOpen }: { onOpen: (id: string) => void }) {
+/** Name, "I'm already level N", and start over. */
+export function CharacterBox(props: { name: string; level: number; onName: (n: string) => void; onJump: (level: number) => void; onReset: () => void }) {
+  const { name, level, onName, onJump, onReset } = props;
+  const [jump, setJump] = useState(String(level));
+  return (
+    <section className="character" id="character">
+      <h2 className="section-title">Your character</h2>
+      <div className="char-row">
+        <label className="field">
+          <span>Name</span>
+          <input id="cname" type="text" maxLength={24} value={name} onChange={(e) => onName(e.target.value)} placeholder="Name" />
+        </label>
+        <form
+          className="field jump"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const L = clampLevel(Number(jump));
+            if (window.confirm(`Tick every step up to level ${L}? Steps beyond it are unticked.`)) onJump(L);
+          }}
+        >
+          <label htmlFor="jump">Already levelling? Start from level</label>
+          <span className="jump-row">
+            <input id="jump" type="number" inputMode="numeric" min={1} max={60} value={jump} onChange={(e) => setJump(e.target.value)} />
+            <button type="submit" className="stone-btn small">
+              Jump
+            </button>
+          </span>
+        </form>
+        <button
+          type="button"
+          className="link-btn small"
+          onClick={() => {
+            if (window.confirm("Start the journey again from level 1? Your ticks and choices on this device are cleared.")) onReset();
+          }}
+        >
+          Start over
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function SourcesSection({ onOpen }: { onOpen: (id: string) => void }) {
   const citedBy = (key: string) => NODES.filter((n) => n.sources.includes(key));
   const byPublisher = Object.entries(SOURCES).sort(([, a], [, b]) => a.publisher.localeCompare(b.publisher) || a.title.localeCompare(b.title));
   const counts = NODES.reduce<Record<string, number>>((acc, n) => ((acc[n.confidence] = (acc[n.confidence] ?? 0) + 1), acc), {});
   return (
-    <section className="sources">
+    <section className="sources" id="sources">
       <h2 className="section-title">Sources</h2>
       <p className="section-lede">
         Every link the map cites, and the stops that lean on it. WoW: Forever differs from Classic and from retail, so where a fact hasn't been
@@ -164,7 +157,7 @@ export function SourcesPage({ onOpen }: { onOpen: (id: string) => void }) {
         })}
       </ul>
 
-      <h2 className="section-title">How sure is each stop?</h2>
+      <h3 className="sub-title">How sure is each stop?</h3>
       <ul className="conf-list">
         {(Object.keys(CONFIDENCE_TEXT) as (keyof typeof CONFIDENCE_TEXT)[]).map((c) => (
           <li key={c}>
@@ -173,7 +166,7 @@ export function SourcesPage({ onOpen }: { onOpen: (id: string) => void }) {
         ))}
       </ul>
 
-      <h2 className="section-title">What's still unconfirmed</h2>
+      <h3 className="sub-title">What's still unconfirmed</h3>
       <div className="prose">
         <p>
           The Wetlands quest names come from Forever Mastery's Wetlands guide, which says itself that all 50 of its quests are Classic data, with
