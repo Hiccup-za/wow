@@ -176,14 +176,6 @@ body {
   color: var(--gold-bright);
 }
 
-.home-foot {
-  margin-top: 48px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-  font-size: 13px;
-  color: var(--text-3);
-}
-
 @media (max-width: 560px) {
   .home {
     padding-top: 32px;

@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Two pages: the home page at / and the levelling map at /path-to-60/.
+// Three pages: the home page at /, the levelling map at /path-to-60/ and the sources at /sources/.
 export default defineConfig({
   plugins: [react()],
   build: {
@@ -9,6 +9,7 @@ export default defineConfig({
       input: {
         home: "index.html",
         pathTo60: "path-to-60/index.html",
+        sources: "sources/index.html",
       },
     },
   },

@@ -17,12 +17,16 @@ Everything is drawn in SVG and CSS. No Blizzard art.
   (with that level's talent point and trainer spells), class quests, milestones and optional dungeons. The next step is flagged.
   Both choices come up as steps in Darkshore, and anything after an unmade choice stays locked. **Move on** finishes a stop,
   opens the next one and flies the map there. Stops ahead of you are read-only until you reach them.
-- Click any node for its level range, `/way` coordinates you can copy, quest hubs, quests to skip, items, dungeons, notes, and a
-  confidence line with linked sources.
+- Click any node for its level range, `/way` coordinates you can copy, quest hubs, quests to skip, items, dungeons and notes.
 - Progress (ticked steps and choices) is saved in `localStorage`. Tap **Level N** on the level bar to start from any level: it ticks
   every step up to that level. The red reset button in the same row clears all progress.
   No accounts, no analytics.
-- Below the map: **Your road, in order** (a plain list for phones) and **Sources** (every link, and which stops cite it).
+- Below the map: **Your road, in order** (a plain list for phones).
+- Sources live on their own page at `/sources/`, linked from the home page, so they stay out of the guide: every link,
+  which stops cite it, and how sure each stop is.
+- Every page ends with the same footer: the trademark note, with a Sources link on the right. React pages render
+  `<SiteFooter />` (`src/components/SiteFooter.tsx`); plain pages add an empty `<footer data-site-footer>` and call
+  `mountSiteFooter()` from `src/siteFooter.ts`. New pages should use one of these, not their own footer.
 
 ## Data
 

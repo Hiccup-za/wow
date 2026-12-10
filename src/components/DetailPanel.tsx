@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Pencil, RotateCcw } from "lucide-react";
-import { DECISION_BY_ID, NODE_BY_ID, ROUTE_DECISION, SOURCES, TRACK_DECISION, type Decision, type DecisionId, type RouteNode } from "../data";
+import { DECISION_BY_ID, NODE_BY_ID, ROUTE_DECISION, TRACK_DECISION, type Decision, type DecisionId, type RouteNode } from "../data";
 import { isStepDone, lockedSteps, stageForNode, type Decided, type JourneyState, type Stage, type Step } from "../lib/journey";
 import { clampLevel } from "../lib/progress";
-import { CONFIDENCE_TEXT, isArea, isChosen, levelsOf, levelText, talentAt, trainerAt, typeLabel, type Choices } from "../lib/route";
+import { isArea, isChosen, levelsOf, levelText, talentAt, trainerAt, typeLabel, type Choices } from "../lib/route";
 
 export type ChooseFn = (key: DecisionId, value: string) => void;
 
@@ -54,30 +54,6 @@ function TravelLine({ text }: { text: string }) {
       </button>
       {text.slice(m.index + m[0].length)}
     </>
-  );
-}
-
-function Sources({ ids, confidence }: { ids: readonly string[]; confidence: RouteNode["confidence"] }) {
-  const unique = ids.filter((s, i, a) => a.indexOf(s) === i);
-  return (
-    <footer className="tip-foot">
-      <p className={`conf conf-${confidence}`}>{CONFIDENCE_TEXT[confidence]}.</p>
-      <p>
-        Sources:{" "}
-        {unique.map((id, i) => {
-          const s = SOURCES[id as keyof typeof SOURCES];
-          if (!s) return null;
-          return (
-            <span key={id}>
-              {i > 0 ? ", " : ""}
-              <a href={s.url} target="_blank" rel="noreferrer noopener" title={s.title}>
-                {s.publisher}: {s.title}
-              </a>
-            </span>
-          );
-        })}
-      </p>
-    </footer>
   );
 }
 
@@ -256,7 +232,6 @@ function DecisionPanel(props: Props & { d: Decision }) {
       <p className="tip-summary">{d.question}</p>
       <Choice d={d} choices={choices} decided={decided} onChoose={onChoose} onOpen={onOpen} full />
       <p className="soft-note">You can change your mind later. The map, your checklist and your road all follow the choice.</p>
-      <Sources ids={d.sources} confidence={d.confidence} />
     </>
   );
 }
@@ -364,8 +339,6 @@ function NodePanel(props: Props & { n: RouteNode }) {
         <Section title="At the trainer" items={trainerLines} tone="white" mark="✦" />
         <Section title="Notes" items={n.details.notes} tone="parch" mark="›" />
       </div>
-
-      <Sources ids={n.sources} confidence={n.confidence} />
     </>
   );
 }

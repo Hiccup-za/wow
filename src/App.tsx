@@ -3,20 +3,21 @@ import { DECISION_BY_ID, NODE_BY_ID, type DecisionId, type TalentTrack, type Zon
 import { MapView, type MapHandle } from "./components/MapView";
 import { DetailPanel } from "./components/DetailPanel";
 import { Legend } from "./components/Controls";
-import { RoadList, SourcesSection } from "./components/Pages";
+import { RoadList } from "./components/Pages";
 import { GlyphDefs } from "./components/NodeGlyph";
+import { SiteFooter } from "./components/SiteFooter";
 import { useProgress } from "./lib/progress";
 import { journeyState, type Stage } from "./lib/journey";
 import type { Choices } from "./lib/route";
 
 const known = (id: string) => !!NODE_BY_ID[id] || !!DECISION_BY_ID[id];
 
-/** #/node/<id> opens a stop; #/road and #/sources scroll to those sections. */
+/** #/node/<id> opens a stop; #/road scrolls to the road list. */
 function readHash(): { node: string | null; section: string | null } {
   const h = window.location.hash.replace(/^#\/?/, "");
   const [a, b] = h.split("/");
   if (a === "node" && b && known(decodeURIComponent(b))) return { node: decodeURIComponent(b), section: null };
-  if (a === "road" || a === "sources") return { node: null, section: a };
+  if (a === "road") return { node: null, section: a };
   return { node: null, section: null };
 }
 
@@ -185,12 +186,7 @@ export default function App() {
 
       <RoadList choices={choices} decided={progress.decided} journey={journey} selectedId={selectedId} onOpen={openFromList} />
 
-      <SourcesSection onOpen={openFromList} />
-
-      <footer className="colophon">
-        Progress is saved in this browser only. No accounts, no tracking. Every shape is drawn in SVG and CSS; no Blizzard art is used. World of
-        Warcraft is a trademark of Blizzard Entertainment; this is an unofficial fan guide.
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

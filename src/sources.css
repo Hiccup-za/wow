@@ -1,0 +1,98 @@
+/* Sources page. Builds on home.css for the palette, layout, header and footer. */
+
+.sources-page a {
+  color: var(--gold);
+  text-decoration-color: rgb(231 189 92 / 0.4);
+  text-underline-offset: 2px;
+}
+
+.sources-page a:hover {
+  color: var(--gold-bright);
+  text-decoration-color: currentColor;
+}
+
+.crumb {
+  color: var(--text-2);
+}
+
+.source-list,
+.stop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.source-list {
+  gap: 14px;
+  font-size: 14px;
+}
+
+.source-list li,
+.stop-list li {
+  display: flex;
+  flex-direction: column;
+}
+
+.src-pub {
+  font-weight: 700;
+}
+
+.src-url {
+  font-size: 12px;
+  color: var(--text-3);
+  word-break: break-all;
+}
+
+.src-cited {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.conf-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.stop-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.stop-list .stop-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stop-meta {
+  color: var(--text-3);
+}
+
+.stop-src a {
+  color: var(--text-2);
+}
+
+.conf-classic {
+  color: #f0a35c;
+}
+.conf-blizzard {
+  color: #86c0ef;
+}
+.conf-forever {
+  color: #8fd48f;
+}
+.conf-route {
+  color: #b9a982;
+}
+
+.prose {
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+}
