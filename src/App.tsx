@@ -6,8 +6,9 @@ import { Legend } from "./components/Controls";
 import { RoadList } from "./components/Pages";
 import { GlyphDefs } from "./components/NodeGlyph";
 import { SiteFooter } from "./components/SiteFooter";
+import { DecisionsModal, type Picks } from "./components/DecisionsModal";
 import { useProgress } from "./lib/progress";
-import { journeyState, type Stage } from "./lib/journey";
+import { decisionsToAsk, journeyState, type Stage } from "./lib/journey";
 import type { Choices } from "./lib/route";
 
 const known = (id: string) => !!NODE_BY_ID[id] || !!DECISION_BY_ID[id];
@@ -111,12 +112,25 @@ export default function App() {
 
   /** "Start from level N": tick everything up to N, then open the stop you're on and fly the map there. */
   const [jumped, setJumped] = useState(0);
-  const onJump = useCallback(
-    (level: number) => {
-      jumpToLevel(level);
+  const doJump = useCallback(
+    (level: number, picks: Picks = {}) => {
+      jumpToLevel(level, {
+        ...(picks.route ? { route: picks.route as ZoneRoute } : {}),
+        ...(picks.track ? { track: picks.track as TalentTrack } : {}),
+      });
       setJumped((n) => n + 1);
     },
     [jumpToLevel],
+  );
+  /** A jump past a fork you haven't chosen at asks which way you went first. */
+  const [askingAt, setAskingAt] = useState<number | null>(null);
+  const toAsk = askingAt === null ? [] : decisionsToAsk(askingAt, progress.decided);
+  const onJump = useCallback(
+    (level: number) => {
+      if (decisionsToAsk(level, progress.decided).length) setAskingAt(level);
+      else doJump(level);
+    },
+    [doJump, progress.decided],
   );
   useEffect(() => {
     if (!jumped) return;
@@ -187,6 +201,18 @@ export default function App() {
       <RoadList choices={choices} decided={progress.decided} journey={journey} selectedId={selectedId} onOpen={openFromList} />
 
       <SiteFooter />
+
+      {askingAt !== null && toAsk.length ? (
+        <DecisionsModal
+          level={askingAt}
+          decisions={toAsk}
+          onCancel={() => setAskingAt(null)}
+          onConfirm={(picks) => {
+            setAskingAt(null);
+            doJump(askingAt, picks);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

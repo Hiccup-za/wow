@@ -74,11 +74,15 @@ export function useProgress() {
     setProgress((p) => ({ ...p, [key]: value, decided: { ...p.decided, [key]: true } }));
   }, []);
 
-  /** "I'm already level N": tick every step up to N and untick the rest. Ticked dungeons and both choices are kept. */
-  const jumpToLevel = useCallback((level: number) => {
+  /**
+   * "I'm already level N": tick every step up to N and untick the rest. Ticked dungeons and
+   * earlier choices are kept; `picks` are the choices made on the way, applied first.
+   */
+  const jumpToLevel = useCallback((level: number, picks: Partial<Pick<Progress, "route" | "track">> = {}) => {
     setProgress((p) => {
-      const { checked, decided } = checksUpToLevel(p, clampLevel(level), new Set(p.checked));
-      return { ...p, checked, decided: { ...p.decided, ...decided } };
+      const next = { ...p, ...picks };
+      const { checked, decided } = checksUpToLevel(next, clampLevel(level), new Set(p.checked));
+      return { ...next, checked, decided: { ...p.decided, ...decided } };
     });
   }, []);
 

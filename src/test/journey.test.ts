@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DECISIONS, NODE_BY_ID } from "../data";
-import { buildJourney, checksUpToLevel, journeyState, lockedSteps, stageForNode } from "../lib/journey";
+import { buildJourney, checksUpToLevel, decisionsToAsk, journeyState, lockedSteps, stageForNode } from "../lib/journey";
 import type { Choices } from "../lib/route";
 
 const ALL: Choices[] = [
@@ -77,6 +77,20 @@ describe("journey", () => {
         expect(decided.route === true, `decided at ${L}`).toBe(L >= 17);
       }
     }
+  });
+
+  it("asks for the forks a jump passes that haven't been chosen yet", () => {
+    expect(decisionsToAsk(16, none)).toEqual([]);
+    const keys = decisionsToAsk(17, none).map((d) => d.key).sort();
+    expect(keys).toEqual(["route", "track"]);
+    expect(decisionsToAsk(40, { route: true, track: false }).map((d) => d.key)).toEqual(["track"]);
+    expect(decisionsToAsk(60, both)).toEqual([]);
+  });
+
+  it("follows the picked road when jumping past a fork", () => {
+    const { checked } = checksUpToLevel({ route: "kal", track: "disc" }, 21, new Set());
+    expect(checked).toContain("leave:k1");
+    expect(checked).not.toContain("leave:lm");
   });
 
   it("marks talent nodes done once their levels are reached", () => {
