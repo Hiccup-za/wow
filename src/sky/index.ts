@@ -1,4 +1,4 @@
-// The skies behind the home page's cards and the guide pages. Every race and class pairing has a theme
+// The skies behind the home page's cards and the guide pages, for the pairings that have one
 // (src/sky/themes.ts): a scene (src/sky/scenes.ts) and its colours. A pairing's card and its guide
 // must always look like the same sky: change a scene or a theme there, never in one place only, and
 // check both after.
@@ -9,16 +9,8 @@ import { THEMES, type SkyTheme } from "./themes";
 export { THEMES, SCENES };
 export type { SkyScene, SkyTheme };
 
-/** A pairing's theme. One without its own gets an aurora lit in its class colour. */
-export const themeFor = (key: string, classColor = "#ffffff"): SkyTheme =>
-  THEMES[key] ?? {
-    scene: "aurora",
-    deep: "#05071a",
-    sky: "#191a3a",
-    accents: [classColor as `#${string}`, "#7f8cff"],
-    light: "#e6e9ff",
-    mote: "#ffd877",
-  };
+/** A pairing's sky, or undefined if it has none. */
+export const skyFor = (key: string): SkyTheme | undefined => THEMES[key];
 
 export interface SkyFrame {
   width: number;
@@ -118,6 +110,8 @@ export function createSky(gl: WebGLRenderingContext): ((f: SkyFrame) => void) | 
 
 /** Full-screen sky behind a page, in a fixed canvas. Calm: it redraws at most 30 times a second. */
 export function mountSkyBackground(themeKey: string) {
+  const theme = skyFor(themeKey);
+  if (!theme) return;
   const canvas = document.createElement("canvas");
   canvas.className = "sky-bg";
   canvas.setAttribute("aria-hidden", "true");
@@ -125,7 +119,6 @@ export function mountSkyBackground(themeKey: string) {
   if (!gl) return;
   const draw = createSky(gl);
   if (!draw) return;
-  const theme = themeFor(themeKey);
   document.body.prepend(canvas);
   // The frosted panels over the sky take their tint from it.
   const root = document.documentElement;

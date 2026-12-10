@@ -2,6 +2,7 @@
 import "@fontsource-variable/source-sans-3/wght.css";
 import "./home.css";
 import { mountCardShaders } from "./cardShader";
+import { skyFor } from "./sky";
 import { mountSiteFooter } from "./siteFooter";
 import { CLASSES, FACTIONS, RACES, combosFor, raceLabel, type Combo } from "./data/combos";
 
@@ -17,12 +18,12 @@ function h(tag: string, attrs: Record<string, string> = {}, ...children: Child[]
   return el;
 }
 
-/** One card: a link to the pairing's guide, with its sky behind it. */
+/** One card: a link to the pairing's guide, with its sky behind it if it has one. */
 function card(c: Combo): HTMLElement {
   const cls = CLASSES[c.classId];
   const badge = c.isNew ? h("span.combo-new", {}, "New") : null;
   const tile = h(
-    "a.combo.live",
+    skyFor(c.key) ? "a.combo.live" : "a.combo.plain",
     { href: c.guide.href, "data-combo": c.key, "aria-label": `${raceLabel(c.race)} ${cls.name}: ${c.guide.title}` },
     h("span.combo-text", {}, badge, h("span.combo-class", {}, cls.name)),
   );

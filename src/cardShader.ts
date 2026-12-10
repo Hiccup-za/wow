@@ -2,7 +2,7 @@
 // card in turn and copies the frame onto that card's own 2D canvas, so any number of cards stay
 // within the browser's WebGL context limit. Only cards on screen are drawn, at most 30 times a
 // second, so a grid of every pairing stays light. Without WebGL the cards keep their CSS gradient.
-import { createSky, themeFor, type SkyTheme } from "./sky";
+import { createSky, skyFor, type SkyTheme } from "./sky";
 
 interface Card {
   el: HTMLElement;
@@ -16,14 +16,13 @@ interface Card {
 }
 
 /**
- * Paint each card in its theme. A card names its pairing in data-combo and its class colour in
- * --cls. The theme's colours also go on the card as --fx-* properties for the rim and fallback.
+ * Paint each card whose pairing has a sky in that sky. A card names its pairing in data-combo. The
+ * theme's colours also go on the card as --fx-* properties for the rim and fallback.
  */
 export function mountCardShaders(elements: Iterable<HTMLElement>) {
-  const els = [...elements];
-  const themes = els.map((el) =>
-    themeFor(el.dataset.combo ?? "", el.style.getPropertyValue("--cls").trim() || "#ffffff"),
-  );
+  // Only cards whose pairing has a sky.
+  const els = [...elements].filter((el) => skyFor(el.dataset.combo ?? ""));
+  const themes = els.map((el) => skyFor(el.dataset.combo ?? "")!);
   els.forEach((el, i) => {
     const th = themes[i];
     el.style.setProperty("--fx-deep", th.deep);

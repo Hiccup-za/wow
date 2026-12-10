@@ -175,6 +175,30 @@ body {
   margin-bottom: 4px;
 }
 
+/* A pairing whose guide has no sky: a plain tile that lights its class colour on hover. */
+.combo.plain {
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.combo.plain:hover,
+.combo.plain:focus-visible {
+  border-color: color-mix(in srgb, var(--cls) 45%, var(--rule));
+  background: var(--stone-2);
+  outline: none;
+}
+
+.combo.plain:hover .combo-class,
+.combo.plain:focus-visible .combo-class {
+  color: var(--text);
+}
+
+.combo.plain:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cls) 70%, transparent);
+  outline-offset: 2px;
+}
+
 /* A pairing with a guide: a slow night sky in its theme's colours behind it, a moonlit rim, and a link.
    The --fx-* colours come from the card's theme in src/cardShader.ts. */
 @property --spin {

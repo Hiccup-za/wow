@@ -12,23 +12,13 @@ const PAGES = Object.fromEntries(
 );
 
 describe("guide skies", () => {
-  it("gives every pairing its own sky theme, so its card and its guide match", () => {
-    for (const c of COMBOS) expect(THEMES, c.key).toHaveProperty(c.key);
+  it("keeps the Night Elf Priest's sky, and only gives skies to pairings with a guide", () => {
+    expect(THEMES).toHaveProperty("nightelf-priest");
     for (const key of Object.keys(THEMES)) expect(GUIDES, key).toHaveProperty(key);
   });
 
   it("only uses scenes that exist", () => {
     for (const [key, th] of Object.entries(THEMES)) expect(SCENES, key).toHaveProperty(th.scene);
-  });
-
-  it("never paints two pairings of one race the same way", () => {
-    const seen = new Map<string, string>();
-    for (const c of COMBOS) {
-      const th = THEMES[c.key];
-      const sig = `${c.race.id}:${th.scene}:${th.accents.join()}`;
-      expect(seen.get(sig), `${c.key} repeats ${seen.get(sig)}`).toBeUndefined();
-      seen.set(sig, c.key);
-    }
   });
 });
 
@@ -43,7 +33,7 @@ describe("skeleton guide pages", () => {
         race: raceLabel(c.race),
         className: CLASSES[c.classId].name,
         title: c.guide.title,
-        themeColor: THEMES[c.key].deep,
+        themeColor: THEMES[c.key]?.deep ?? "#110e0a",
       });
       expect(PAGES[guidePagePath(c.key)], c.key).toBe(html);
       expect(c.guide.href, c.key).toBe(`/${guidePagePath(c.key).replace("index.html", "")}`);
