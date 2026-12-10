@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
-import { DECISIONS, NODE_BY_ID, NODES, type Branch, type EdgeKind, type RouteNode } from "../data";
+import { DECISIONS, NODE_BY_ID, NODES, type Branch, type EdgeKind, type LabelSide, type RouteNode } from "../data";
 import { DECISION_XY, decisionTether, edgePath, MAP_BOUNDS, NODE_S, NODE_XY, sOfLevel, spiralXY, STARS, TRACK_PATH } from "../lib/layout";
 import { nameOf, type Decided } from "../lib/journey";
 import { isArea, isChosen, type Choices } from "../lib/route";
@@ -137,6 +137,20 @@ const Edges = memo(function Edges({ choices, done }: { choices: Choices; done: R
   );
 });
 
+/** Text position for a label on one side of a glyph of radius r. Right labels clear the rank badge. */
+function labelAt(side: LabelSide | undefined, r: number) {
+  switch (side) {
+    case "above":
+      return { x: 0, y: -(r + 6), textAnchor: "middle", dominantBaseline: "alphabetic" } as const;
+    case "left":
+      return { x: -(r + 6), y: 0, textAnchor: "end", dominantBaseline: "central" } as const;
+    case "right":
+      return { x: r + 11, y: 0, textAnchor: "start", dominantBaseline: "central" } as const;
+    default:
+      return { x: 0, y: r + 6, textAnchor: "middle", dominantBaseline: "hanging" } as const;
+  }
+}
+
 const labelFill = (n: RouteNode) =>
   n.type === "dungeon" ? "#ffb39a" : n.type === "talent" ? "#d6c2ff" : n.type === "disc-talent" ? "#bfe0ff" : C.parch;
 
@@ -168,9 +182,7 @@ const Nodes = memo(function Nodes(props: {
             <NodeGlyph node={n} done={done.has(n.id)} dim={dim} selected={n.id === selectedId} />
             {showLabel(n, tier) ? (
               <text
-                y={r + 6}
-                textAnchor="middle"
-                dominantBaseline="hanging"
+                {...labelAt(n.position.labelSide, r)}
                 className={isArea(n) || n.type === "keystone" ? "map-label map-label-major" : "map-label"}
                 fill={labelFill(n)}
                 stroke={C.ink}
@@ -209,7 +221,7 @@ const Signposts = memo(function Signposts(props: { choices: Choices; decided: De
             >
               <circle r={28} fill="transparent" />
               <SignpostGlyph decided={made} selected={d.id === selectedId} tone={d.key === "track" ? "shadow" : "gold"} />
-              <text y={24} textAnchor="middle" dominantBaseline="hanging" className="map-label map-label-major" fill={made ? C.parch : C.quest} stroke={C.ink} paintOrder="stroke">
+              <text {...labelAt(d.position.labelSide, 18)} className="map-label map-label-major" fill={made ? C.parch : C.quest} stroke={C.ink} paintOrder="stroke">
                 {made && pick ? pick.label : d.label}
               </text>
             </g>

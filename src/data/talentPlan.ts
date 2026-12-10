@@ -2,9 +2,12 @@
 // One row per run of levels; the rank at level L is firstRank + (L - from).
 import type { TalentRun } from "./types";
 
+/** Spirit Tap is a 20% chance per rank to proc on a kill. */
+const spiritTap = (rank: number) => `${rank * 20}% chance per kill`;
+
 export const SHADOW_PLAN: TalentRun[] = [
   { from: 10, to: 11, talent: "Wand Specialization", maxRank: 2, firstRank: 1 },
-  { from: 12, to: 16, talent: "Spirit Tap", maxRank: 5, firstRank: 1 },
+  { from: 12, to: 16, talent: "Spirit Tap", maxRank: 5, firstRank: 1, perRank: spiritTap },
   { from: 17, to: 18, talent: "Improved Shadow Word: Pain", maxRank: 2, firstRank: 1 },
   { from: 19, to: 21, talent: "Shadow Focus", maxRank: 5, firstRank: 1 },
   { from: 22, to: 23, talent: "Shadow Reach", maxRank: 2, firstRank: 1 },
@@ -29,7 +32,7 @@ export const SHADOW_PLAN: TalentRun[] = [
 
 export const DISC_PLAN: TalentRun[] = [
   { from: 10, to: 11, talent: "Wand Specialization", maxRank: 2, firstRank: 1 },
-  { from: 12, to: 16, talent: "Spirit Tap", maxRank: 5, firstRank: 1 },
+  { from: 12, to: 16, talent: "Spirit Tap", maxRank: 5, firstRank: 1, perRank: spiritTap },
   { from: 17, to: 19, talent: "Twin Disciplines", maxRank: 5, firstRank: 1 },
   { from: 20, to: 20, talent: "Holy Precision", maxRank: 3, firstRank: 1 },
   { from: 21, to: 22, talent: "Twin Disciplines", maxRank: 5, firstRank: 4 },

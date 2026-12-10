@@ -48,7 +48,7 @@ export function RoadList(props: { choices: Choices; decided: Decided; journey: J
           const done = journey.doneNodes.has(n.id);
           const here = n.id === hereId;
           const talents = isArea(n)
-            ? Array.from(new Set(Array.from({ length: n.levels[1] - n.levels[0] + 1 }, (_, i) => talentAt(choices.track, n.levels[0] + i)?.replace(/ \d+\/\d+$/, "")).filter(Boolean)))
+            ? Array.from(new Set(Array.from({ length: n.levels[1] - n.levels[0] + 1 }, (_, i) => talentAt(choices.track, n.levels[0] + i)?.replace(/ \d+\/\d+( \(.*\))?$/, "")).filter(Boolean)))
             : [];
           return (
             <li key={n.id} className={[here ? "here" : "", done ? "done" : "", n.id === selectedId ? "sel" : ""].join(" ")}>

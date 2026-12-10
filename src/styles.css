@@ -319,8 +319,73 @@ a {
   color: var(--text-2);
 }
 .jb-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   color: var(--quest);
   font-weight: 700;
+  cursor: pointer;
+}
+.jb-level svg {
+  opacity: 0.6;
+}
+.jb-level:hover svg,
+.jb-level[aria-expanded="true"] svg {
+  opacity: 1;
+}
+.jb-level:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.jb-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: #15130f;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.jb-jump input {
+  width: 64px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #3a3426;
+  border-radius: 5px;
+  background: #17150f;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.jb-jump input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+/* Digits only: no spinner arrows. */
+.jb-jump input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.jb-jump input::-webkit-inner-spin-button,
+.jb-jump input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.jb-jump .reset-btn {
+  width: 30px;
+  height: 30px;
+}
+.jb-jump .jb-cancel {
+  margin-left: auto;
 }
 .jb-where strong {
   color: var(--text);
@@ -439,9 +504,11 @@ a {
   color: var(--coral);
 }
 
+/* Each /way sits on its own line. */
 .way-chip {
-  display: inline;
-  margin: 0 2px;
+  display: block;
+  width: fit-content;
+  margin: 2px 0;
   padding: 0 5px;
   border: 1px solid #3a3a52;
   border-radius: 3px;

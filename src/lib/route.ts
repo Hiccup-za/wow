@@ -35,11 +35,13 @@ export function planFor(track: TalentTrack): TalentRun[] {
   return track === "shadow" ? SHADOW_PLAN : DISC_PLAN;
 }
 
-/** The talent point spent at a level, e.g. "Spirit Tap 3/5". */
+/** The talent point spent at a level, e.g. "Spirit Tap 3/5 (60% chance per kill)". */
 export function talentAt(track: TalentTrack, level: number): string | null {
   for (const r of planFor(track)) {
     if (level >= r.from && level <= r.to) {
-      return r.maxRank > 0 ? `${r.talent} ${r.firstRank + level - r.from}/${r.maxRank}` : r.talent;
+      if (r.maxRank === 0) return r.talent;
+      const rank = r.firstRank + level - r.from;
+      return `${r.talent} ${rank}/${r.maxRank}${r.perRank ? ` (${r.perRank(rank)})` : ""}`;
     }
   }
   return null;

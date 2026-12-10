@@ -102,7 +102,7 @@ export const dungeonsNodes: RouteNode[] = [
     label: "City of Dalaran",
     levels: [28, 33],
     isNew: true,
-    position: { lane: 150, atLevel: 29.4 },
+    position: { lane: 150, atLevel: 29.4, labelSide: "above" },
     edges: [{ to: "track", kind: "spur" }],
     summary: "New in Forever, in the Alterac Mountains.",
     details: {

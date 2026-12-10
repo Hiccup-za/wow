@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
-import { Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Pencil, RotateCcw } from "lucide-react";
 import { DECISION_BY_ID, NODE_BY_ID, ROUTE_DECISION, SOURCES, TRACK_DECISION, type Decision, type DecisionId, type RouteNode } from "../data";
 import { isStepDone, lockedSteps, stageForNode, type Decided, type JourneyState, type Stage, type Step } from "../lib/journey";
+import { clampLevel } from "../lib/progress";
 import { CONFIDENCE_TEXT, isArea, isChosen, levelsOf, levelText, talentAt, trainerAt, typeLabel, type Choices } from "../lib/route";
 
 export type ChooseFn = (key: DecisionId, value: string) => void;
@@ -17,6 +18,7 @@ interface Props {
   onChoose: ChooseFn;
   onOpen: (id: string) => void;
   onReset: () => void;
+  onJump: (level: number) => void;
 }
 
 /* ---------- small pieces ---------- */
@@ -270,7 +272,9 @@ function NodePanel(props: Props & { n: RouteNode }) {
   const done = journey.doneNodes.has(n.id);
   const here = ownStage && ownStage.index === journey.current;
   const status = done ? "Done" : here ? "You're here" : null;
-  const trackName = choices.track === "shadow" ? "Stay Shadow" : "Discipline, respec at 40";
+  // A talent node on one route shows that route's points, whichever route you're on.
+  const track = n.branch === "shadow" || n.branch === "disc" ? n.branch : choices.track;
+  const trackName = TRACK_DECISION.options.find((o) => o.value === track)?.label ?? track;
   const d = decisionFor(n);
   const option = d?.options.find((o) => o.value === n.branch);
 
@@ -280,7 +284,7 @@ function NodePanel(props: Props & { n: RouteNode }) {
     ? levelsOf(n)
         .filter((L) => L >= 10)
         .flatMap((L) => {
-          const t = talentAt(choices.track, L);
+          const t = talentAt(track, L);
           return t ? [`${onRoad && checked.has(`lvl:${L}`) ? "✓ " : ""}Level ${L}: ${t}`] : [];
         })
     : [];
@@ -367,14 +371,25 @@ function NodePanel(props: Props & { n: RouteNode }) {
 }
 
 /** Where you are on the whole journey, always at the top of the panel. */
-function JourneyBar({ journey, selectedId, onOpen }: { journey: JourneyState; selectedId: string; onOpen: (id: string) => void }) {
+function JourneyBar(props: { journey: JourneyState; selectedId: string; onOpen: (id: string) => void; editing: boolean; onEdit: () => void }) {
+  const { journey, selectedId, onOpen, editing, onEdit } = props;
   const { stages, current, finished, level } = journey;
   const stop = stages[current];
   const pct = ((level - 1) / 59) * 100;
   return (
     <div className="journey-bar">
       <div className="jb-row">
-        <span className="jb-level">Level {level}</span>
+        <button
+          type="button"
+          className="jb-level"
+          aria-expanded={editing}
+          aria-controls="jb-jump"
+          title="Start from a level"
+          onClick={onEdit}
+        >
+          Level {level}
+          <Pencil size={12} strokeWidth={2.2} aria-hidden="true" />
+        </button>
         <span className="jb-where">
           {finished ? (
             "Level 60. The road is done."
@@ -397,7 +412,60 @@ function JourneyBar({ journey, selectedId, onOpen }: { journey: JourneyState; se
   );
 }
 
+/** "Start from level N", under the journey bar. */
+function JumpForm({ level, onJump, onReset, onClose }: { level: number; onJump: (level: number) => void; onReset: () => void; onClose: () => void }) {
+  const [value, setValue] = useState(String(level));
+  return (
+    <form
+      id="jb-jump"
+      className="jb-jump"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const L = clampLevel(Number(value));
+        if (L < level && !window.confirm(`Go back to level ${L}? Every step after level ${L} is unticked.`)) return;
+        onClose();
+        if (L !== level) onJump(L);
+      }}
+    >
+      <label htmlFor="jb-jump-input">Start from level</label>
+      <input
+        id="jb-jump-input"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={60}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+        }}
+      />
+      <button type="submit" className="stone-btn small">
+        Start here
+      </button>
+      <button
+        type="button"
+        className="reset-btn"
+        aria-label="Reset all progress"
+        title="Reset all progress"
+        onClick={() => {
+          if (window.confirm("Reset all progress? Every ticked step and both choices are cleared, and you start again at level 1.")) {
+            onClose();
+            onReset();
+          }
+        }}
+      >
+        <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <button type="button" className="stone-btn small jb-cancel" onClick={onClose}>
+        Cancel
+      </button>
+    </form>
+  );
+}
+
 export function DetailPanel(props: Props) {
+  const [editingLevel, setEditingLevel] = useState(false);
   const d = DECISION_BY_ID[props.selectedId];
   const n = NODE_BY_ID[props.selectedId];
   const tipRef = useRef<HTMLElement>(null);
@@ -408,19 +476,17 @@ export function DetailPanel(props: Props) {
   return (
     <div className="panel">
       <div className="jb-wrap">
-        <JourneyBar journey={props.journey} selectedId={props.selectedId} onOpen={props.onOpen} />
-        <button
-          type="button"
-          className="reset-btn"
-          aria-label="Reset all progress"
-          title="Reset all progress"
-          onClick={() => {
-            if (window.confirm("Reset all progress? Every ticked step and both choices are cleared, and you start again at level 1.")) props.onReset();
-          }}
-        >
-          <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
-        </button>
+        <JourneyBar
+          journey={props.journey}
+          selectedId={props.selectedId}
+          onOpen={props.onOpen}
+          editing={editingLevel}
+          onEdit={() => setEditingLevel((e) => !e)}
+        />
       </div>
+      {editingLevel ? (
+        <JumpForm level={props.journey.level} onJump={props.onJump} onReset={props.onReset} onClose={() => setEditingLevel(false)} />
+      ) : null}
       <article className="tooltip" aria-live="polite" ref={tipRef}>
         {d ? <DecisionPanel {...props} d={d} /> : n ? <NodePanel {...props} n={n} /> : null}
       </article>

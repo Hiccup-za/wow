@@ -19,7 +19,8 @@ Everything is drawn in SVG and CSS. No Blizzard art.
   opens the next one and flies the map there. Stops ahead of you are read-only until you reach them.
 - Click any node for its level range, `/way` coordinates you can copy, quest hubs, quests to skip, items, dungeons, notes, and a
   confidence line with linked sources.
-- Progress (ticked steps and choices) is saved in `localStorage`. The red trash button beside the level bar resets all progress.
+- Progress (ticked steps and choices) is saved in `localStorage`. Tap **Level N** on the level bar to start from any level: it ticks
+  every step up to that level. The red reset button in the same row clears all progress.
   No accounts, no analytics.
 - Below the map: **Your road, in order** (a plain list for phones) and **Sources** (every link, and which stops cite it).
 
@@ -40,7 +41,7 @@ All route data lives in `src/data`, separate from the UI:
 | `sources.ts` | Every cited link |
 | `types.ts` | The `RouteNode` type and friends |
 
-Each node has an `id`, `type`, `levels`, `position` (lane, plus a road `step` or an `atLevel`), `edges`, an optional `branch` tag
+Each node has an `id`, `type`, `levels`, `position` (lane, plus a road `step` or an `atLevel`, and an optional `labelSide` to move a clashing map label), `edges`, an optional `branch` tag
 (`east`, `kal`, `shadow`, `disc`), `details`, `confidence` and `sources`.
 
 **House rule: never invent quest names, item names, drop rates or numbers.** If something isn't confirmed for Forever, leave it out or

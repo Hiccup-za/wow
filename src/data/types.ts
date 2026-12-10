@@ -47,7 +47,11 @@ export interface Position {
   lane: number;
   step?: number;
   atLevel?: number;
+  /** Which side of the glyph the map label goes. Default below; move it where labels would clash. */
+  labelSide?: LabelSide;
 }
+
+export type LabelSide = "below" | "above" | "left" | "right";
 
 export interface NodeDetails {
   travel?: string[];
@@ -94,4 +98,6 @@ export interface TalentRun {
   /** 0 for a step that isn't a talent point (the respec). */
   maxRank: number;
   firstRank: number;
+  /** What a rank gives, shown after it, e.g. "40% chance per kill" at rank 2. */
+  perRank?: (rank: number) => string;
 }

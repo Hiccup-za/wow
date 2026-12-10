@@ -21,7 +21,7 @@ function readHash(): { node: string | null; section: string | null } {
 }
 
 export default function App() {
-  const { progress, toggle, choose, reset } = useProgress();
+  const { progress, toggle, choose, jumpToLevel, reset } = useProgress();
   const choices: Choices = useMemo(() => ({ route: progress.route, track: progress.track }), [progress.route, progress.track]);
   const checked = useMemo(() => new Set(progress.checked), [progress.checked]);
   const journey = useMemo(() => journeyState(choices, checked), [choices, checked]);
@@ -54,15 +54,24 @@ export default function App() {
     [select],
   );
 
-  /** Open a node from the list below the map: scroll back up to the map. */
+  /** Open a node from the list below the map: scroll back up to the map once the panel has re-rendered. */
+  const [scrollReq, setScrollReq] = useState<{ id: string } | null>(null);
   const openFromList = useCallback(
     (id: string) => {
       select(id);
-      stageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.setTimeout(() => mapRef.current?.focusNode(id), 80);
+      setScrollReq({ id });
     },
     [select],
   );
+  // Scrolling in the same tick as the panel swap gets cancelled in Safari when the layout is stacked.
+  useEffect(() => {
+    if (!scrollReq) return;
+    const raf = requestAnimationFrame(() => {
+      stageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      mapRef.current?.focusNode(scrollReq.id);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [scrollReq]);
 
   useEffect(() => {
     const go = (h: ReturnType<typeof readHash>) => {
@@ -98,6 +107,22 @@ export default function App() {
     select("teld");
     mapRef.current?.focusNode("teld");
   }, [reset, select]);
+
+  /** "Start from level N": tick everything up to N, then open the stop you're on and fly the map there. */
+  const [jumped, setJumped] = useState(0);
+  const onJump = useCallback(
+    (level: number) => {
+      jumpToLevel(level);
+      setJumped((n) => n + 1);
+    },
+    [jumpToLevel],
+  );
+  useEffect(() => {
+    if (!jumped) return;
+    select(currentStopId);
+    mapRef.current?.focusNode(currentStopId);
+    // only after a jump, not whenever the current stop changes
+  }, [jumped]);
 
   const onChoose = useCallback(
     (key: DecisionId, value: string) => {
@@ -138,6 +163,7 @@ export default function App() {
             onChoose={onChoose}
             onOpen={open}
             onReset={resetAll}
+            onJump={onJump}
           />
         </aside>
       </main>

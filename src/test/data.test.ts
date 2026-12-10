@@ -87,9 +87,17 @@ describe("talent plan", () => {
     }
   });
 
+  it("every talent node's name and rank match its own build's plan at its last level", () => {
+    for (const n of NODES.filter((x) => x.type === "talent" || x.type === "disc-talent")) {
+      const tracks = n.branch === "shadow" || n.branch === "disc" ? [n.branch] : (["shadow", "disc"] as const);
+      for (const t of tracks) expect(talentAt(t, n.levels[1]), `${n.id} on ${t}`).toMatch(new RegExp(`^${n.name.replace(/[.:]/g, "\\$&")} ${n.rank}\\b`));
+    }
+  });
+
   it("matches the brief's opening points", () => {
     expect(talentAt("shadow", 11)).toBe("Wand Specialization 2/2");
-    expect(talentAt("shadow", 16)).toBe("Spirit Tap 5/5");
+    expect(talentAt("shadow", 12)).toBe("Spirit Tap 1/5 (20% chance per kill)");
+    expect(talentAt("shadow", 16)).toBe("Spirit Tap 5/5 (100% chance per kill)");
     expect(talentAt("shadow", 18)).toBe("Improved Shadow Word: Pain 2/2");
     expect(talentAt("shadow", 42)).toBe("Shadowform 1/1");
     expect(talentAt("disc", 40)).toMatch(/Respec to Shadow/);

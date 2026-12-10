@@ -33,7 +33,7 @@ export const milestonesNodes: RouteNode[] = [
     name: "Elune's Grace",
     label: "Elune's Grace quest",
     levels: [20, 20],
-    position: { lane: -65, atLevel: 20 },
+    position: { lane: -62, atLevel: 20.5 },
     edges: [{ to: "track", kind: "tether" }],
     summary: "Your level 20 race-only spell, from a class quest in Darnassus.",
     details: {

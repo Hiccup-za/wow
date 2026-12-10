@@ -10,7 +10,7 @@ export const talentsShadowNodes: RouteNode[] = [
     label: "Wand Spec",
     levels: [10, 11],
     rank: "2/2",
-    position: { lane: -130, atLevel: 10.5 },
+    position: { lane: -130, atLevel: 10.5, labelSide: "left" },
     edges: [{ to: "tST", kind: "talent" }],
     summary: "Increases your damage with wands by 25%. Done.",
     details: {  },
@@ -24,9 +24,9 @@ export const talentsShadowNodes: RouteNode[] = [
     label: "Spirit Tap",
     levels: [12, 16],
     rank: "5/5",
-    position: { lane: -130, atLevel: 14 },
+    position: { lane: -130, atLevel: 14, labelSide: "above" },
     edges: [{ to: "tISW", kind: "talent", branch: "shadow" }, { to: "xTD", kind: "talent", branch: "disc" }],
-    summary: "After a kill that gives XP or honour, your Spirit is doubled for 15 seconds and 50% of your mana regeneration keeps going while you cast. One point per level, 12 to 16.",
+    summary: "After a kill that gives XP or honour, your Spirit is doubled for 15 seconds and 50% of your mana regeneration keeps going while you cast. Each rank is a 20% chance per kill: 1/5 procs on one kill in five, 5/5 on every kill. One point per level, 12 to 16.",
     details: {
       notes: [
         "Pull mobs back to back so it's always running.",
@@ -43,7 +43,7 @@ export const talentsShadowNodes: RouteNode[] = [
     levels: [17, 18],
     branch: "shadow",
     rank: "2/2",
-    position: { lane: -130, atLevel: 17.5 },
+    position: { lane: -130, atLevel: 17.5, labelSide: "right" },
     edges: [{ to: "tSF3", kind: "talent", branch: "shadow" }],
     summary: "Shadow Word: Pain lasts 6 seconds longer.",
     details: {
@@ -227,7 +227,7 @@ export const talentsShadowNodes: RouteNode[] = [
     levels: [37, 41],
     branch: "shadow",
     rank: "5/5",
-    position: { lane: -130, atLevel: 39 },
+    position: { lane: -130, atLevel: 39, labelSide: "left" },
     edges: [{ to: "kSF", kind: "talent", branch: "shadow" }],
     summary: "10% more Shadow damage at 5/5.",
     details: {  },
@@ -242,7 +242,7 @@ export const talentsShadowNodes: RouteNode[] = [
     levels: [42, 42],
     branch: "shadow",
     rank: "1/1",
-    position: { lane: -130, atLevel: 42 },
+    position: { lane: -130, atLevel: 42, labelSide: "above" },
     edges: [{ to: "tTD", kind: "talent", branch: "shadow" }],
     summary: "The power spike. +10% Shadow damage, Shadow spells cost 50% less mana, Shadow crits deal 100% more bonus damage and you take 15% less Physical damage. You can't cast heals in it.",
     details: {

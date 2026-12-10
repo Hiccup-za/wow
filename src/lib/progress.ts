@@ -74,7 +74,15 @@ export function useProgress() {
     setProgress((p) => ({ ...p, [key]: value, decided: { ...p.decided, [key]: true } }));
   }, []);
 
+  /** "I'm already level N": tick every step up to N and untick the rest. Ticked dungeons and both choices are kept. */
+  const jumpToLevel = useCallback((level: number) => {
+    setProgress((p) => {
+      const { checked, decided } = checksUpToLevel(p, clampLevel(level), new Set(p.checked));
+      return { ...p, checked, decided: { ...p.decided, ...decided } };
+    });
+  }, []);
+
   const reset = useCallback(() => setProgress(fresh()), []);
 
-  return { progress, toggle, choose, reset };
+  return { progress, toggle, choose, jumpToLevel, reset };
 }

@@ -82,7 +82,8 @@ export const TRACK_DECISION: TrackDecision = {
   title: "Choose your talents",
   label: "Choose talents",
   level: 17,
-  question: "Spirit Tap is full at 16. From 17, keep spending in Shadow, or go Discipline and respec to Shadow at 40.",
+  question:
+    "Spirit Tap is full at 16. From 17, keep spending in Shadow, or go Discipline and respec to Shadow at 40. The guides disagree on which is better: some stay Shadow all the way, some respec.",
   forkNodeId: "tST",
   recommended: "shadow",
   options: [
@@ -109,7 +110,7 @@ export const TRACK_DECISION: TrackDecision = {
       ],
     },
   ],
-  position: { lane: -190, atLevel: 15.6 },
+  position: { lane: -190, atLevel: 15.6, labelSide: "left" },
   confidence: "forever",
   sources: ["hbt", "ts", "mob"],
 };
